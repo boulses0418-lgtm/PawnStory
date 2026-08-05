@@ -11,6 +11,6 @@
     "status": "unpledged",
     "inscription": "우리 민서에게 — 엄마가"
   },
-  "dailyCollateralQuota": 200000,
+  "dailyCollateralQuota": 1000000,
   "note": "file:// 실행 호환성을 위해 실제 대사는 game.js에 내장되어 있습니다."
 }

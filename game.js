@@ -12,7 +12,7 @@
   const revealRing = $('#revealRing');
   const placementRing = $('#placementRing');
 
-  const initialState = { money: 120000, collateral: 0, collateralQuota: 200000, loanPaid: 0, trust: 50, asked: false, choice: null, item: '미처리', pledgeStatus: 'none' };
+  const initialState = { money: 120000, collateral: 0, collateralQuota: 1000000, loanPaid: 0, trust: 50, asked: false, choice: null, item: '미처리', pledgeStatus: 'none' };
   let state = { ...initialState };
   let lines = [];
   let lineIndex = 0;
@@ -27,6 +27,18 @@
   let decisionActive = false;
   let ringDragStart = 0;
   let ringDragDelta = 0;
+  let openingActive = false;
+  let openingFinishing = false;
+  let openingTimers = [];
+  let audioContext = null;
+
+  const openingMonologue = [
+    { speaker: '주인', text: '...또 독촉장이네.', pose: 'idle' },
+    { speaker: '주인', text: '오늘 안에 100만원은 마련해야 해.', pose: 'idle' },
+    { speaker: '주인', text: '...이번에도 손님들이 맡기는 물건으로 버텨야겠지.', pose: 'idle' },
+    { speaker: '주인', text: '좋아.', pose: 'idle' },
+    { speaker: '주인', text: '가게를 열자.', pose: 'idle' }
+  ];
 
   const intro = [
     { speaker: '주인', text: '문 닫을 시간이 다 됐는데… 무슨 일이십니까?', pose: 'idle' },
@@ -88,6 +100,55 @@
     $('#cashStatus').textContent = won(state.money);
     $('#collateralStatus').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
     $('#trustStatus').textContent = state.trust;
+    $('#goalProgress').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
+    $('#goalBar').style.width = `${Math.min(100, state.collateral / state.collateralQuota * 100)}%`;
+  }
+
+  function addOpeningTimer(callback, delay) {
+    const id = window.setTimeout(callback, delay);
+    openingTimers.push(id);
+    return id;
+  }
+
+  function clearOpeningTimers() {
+    openingTimers.forEach((id) => window.clearTimeout(id));
+    openingTimers = [];
+  }
+
+  function getAudioContext() {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  }
+
+  function playOpeningSfx(type) {
+    try {
+      const context = getAudioContext();
+      const now = context.currentTime;
+      if (type === 'slide') {
+        const buffer = context.createBuffer(1, Math.floor(context.sampleRate * .42), context.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        const source = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const gain = context.createGain();
+        filter.type = 'lowpass'; filter.frequency.value = 850;
+        gain.gain.setValueAtTime(.022, now); gain.gain.exponentialRampToValueAtTime(.001, now + .42);
+        source.buffer = buffer; source.connect(filter).connect(gain).connect(context.destination); source.start(now);
+      } else if (type === 'thud') {
+        const oscillator = context.createOscillator(); const gain = context.createGain();
+        oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(105, now); oscillator.frequency.exponentialRampToValueAtTime(62, now + .14);
+        gain.gain.setValueAtTime(.045, now); gain.gain.exponentialRampToValueAtTime(.001, now + .16);
+        oscillator.connect(gain).connect(context.destination); oscillator.start(now); oscillator.stop(now + .17);
+      } else if (type === 'bell') {
+        [740, 1110].forEach((frequency, index) => {
+          const oscillator = context.createOscillator(); const gain = context.createGain();
+          oscillator.type = 'sine'; oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(index ? .018 : .028, now); gain.gain.exponentialRampToValueAtTime(.001, now + 1.15);
+          oscillator.connect(gain).connect(context.destination); oscillator.start(now); oscillator.stop(now + 1.2);
+        });
+      }
+    } catch (_) { /* The visual sequence remains playable when audio is unavailable. */ }
   }
 
   function setPose(pose) {
@@ -169,6 +230,81 @@
   function showItemBriefing() {
     inspectReturn = 'workbench';
     show('inspect');
+  }
+
+  function startFirstCustomer() {
+    clearOpeningTimers();
+    openingActive = false;
+    openingFinishing = false;
+    document.body.classList.remove('opening-active', 'opening-monologue', 'customer-arriving');
+    $('#skipOpening').classList.add('hidden');
+    $('#utilityBill').className = 'utility-bill hidden';
+    $('#billModal').classList.add('hidden');
+    const beforeItemReveal = intro.slice(0, 4);
+    const afterItemReveal = intro.slice(4);
+    beginDialogue(beforeItemReveal, () => {
+      revealItem(() => beginDialogue(afterItemReveal, showItemBriefing));
+    });
+  }
+
+  function finishOpening(skipped = false) {
+    if (openingFinishing) return;
+    openingFinishing = true;
+    clearOpeningTimers();
+    clearTimeout(timer);
+    typing = false;
+    $('#dailyGoal').classList.remove('hidden');
+    $('#billModal').classList.add('hidden');
+    $('#utilityBill').className = 'utility-bill hidden';
+    document.body.classList.remove('opening-monologue');
+    updateStatus();
+    if (skipped) {
+      startFirstCustomer();
+      return;
+    }
+    addOpeningTimer(() => {
+      playOpeningSfx('bell');
+      document.body.classList.add('customer-arriving');
+      addOpeningTimer(startFirstCustomer, 1300);
+    }, 800);
+  }
+
+  function beginOpeningMonologue() {
+    if (!openingActive) return;
+    $('#billModal').classList.add('hidden');
+    $('#utilityBill').className = 'utility-bill hidden';
+    document.body.classList.add('opening-monologue');
+    beginDialogue(openingMonologue, () => finishOpening(false));
+  }
+
+  function beginOpening() {
+    clearOpeningTimers();
+    state = { ...initialState };
+    openingActive = true;
+    openingFinishing = false;
+    ring.classList.add('hidden');
+    deactivateWorkbenchDecision();
+    updateStatus();
+    show('shop');
+    textEl.textContent = '';
+    speakerEl.textContent = '';
+    $('#dailyGoal').classList.add('hidden');
+    $('#skipOpening').classList.remove('hidden');
+    $('#billModal').classList.add('hidden');
+    $('#utilityBill').className = 'utility-bill hidden';
+    document.body.classList.add('opening-active');
+    document.body.classList.remove('opening-monologue', 'customer-arriving');
+    try { getAudioContext(); } catch (_) { /* Audio is optional. */ }
+    addOpeningTimer(() => {
+      const bill = $('#utilityBill');
+      bill.className = 'utility-bill is-arriving';
+      playOpeningSfx('slide');
+    }, 1000);
+    addOpeningTimer(() => {
+      const bill = $('#utilityBill');
+      bill.className = 'utility-bill is-landed';
+      playOpeningSfx('thud');
+    }, 1900);
   }
 
   function activateWorkbenchDecision() {
@@ -324,11 +460,15 @@
 
   function resetGame() {
     clearTimeout(timer);
+    clearOpeningTimers();
+    openingActive = false;
+    openingFinishing = false;
     revealTimers.forEach(clearTimeout);
     revealTimers = [];
     itemReveal.className = 'item-reveal';
     $('#character').classList.remove('is-presenting');
     document.body.classList.remove('item-cinematic-lock');
+    document.body.classList.remove('opening-active', 'opening-monologue', 'customer-arriving');
     inputLocked = false;
     revealRunning = false;
     deactivateWorkbenchDecision();
@@ -337,6 +477,10 @@
     $('#askItem').textContent = '더 물어보기';
     $('#askItem').disabled = false;
     textEl.textContent = '';
+    $('#dailyGoal').classList.add('hidden');
+    $('#skipOpening').classList.add('hidden');
+    $('#utilityBill').className = 'utility-bill hidden';
+    $('#billModal').classList.add('hidden');
     updateStatus();
     show('title');
   }
@@ -344,15 +488,15 @@
   document.querySelectorAll('img').forEach((img) => {
     img.addEventListener('error', () => img.closest('.asset')?.classList.add('fallback'));
   });
-  $('#start').addEventListener('click', () => {
-    state = { ...initialState };
-    updateStatus();
-    show('shop');
-    const beforeItemReveal = intro.slice(0, 4);
-    const afterItemReveal = intro.slice(4);
-    beginDialogue(beforeItemReveal, () => {
-      revealItem(() => beginDialogue(afterItemReveal, showItemBriefing));
-    });
+  $('#start').addEventListener('click', beginOpening);
+  $('#utilityBill').addEventListener('click', () => {
+    if (!openingActive || !$('#utilityBill').classList.contains('is-landed')) return;
+    $('#billModal').classList.remove('hidden');
+  });
+  $('#closeBill').addEventListener('click', beginOpeningMonologue);
+  $('#skipOpening').addEventListener('click', () => { if (openingActive) finishOpening(true); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openingActive) finishOpening(true);
   });
   $('#dialogueBox').addEventListener('click', advanceDialogue);
   ring.addEventListener('click', (event) => {
