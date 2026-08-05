@@ -78,3 +78,16 @@ body:not(.inspection-value) .contract small { visibility: hidden; }
   .inspection-actions { grid-template-columns: 1fr; }
   .inspect { max-height: 96%; overflow-y: auto; }
 }
+
+/* First-case tutorial: one quiet, central explanation at a time. */
+.tutorial-blocker{position:absolute;inset:0;z-index:60;background:rgba(3,2,1,.72);pointer-events:auto}.tutorial-blocker.hidden,.decision-tutorial-panel.hidden{display:none}
+.decision-tutorial #shop{z-index:61}.decision-tutorial #shop>*:not(.workstation-tools):not(.tutorial-highlight),.decision-tutorial .workstation-tools>*:not(.tutorial-highlight){filter:brightness(.28);opacity:.46;pointer-events:none!important;transition:filter 220ms ease,opacity 220ms ease}
+.decision-tutorial .tutorial-highlight{z-index:65!important;opacity:1!important;pointer-events:none!important;filter:brightness(1.25) drop-shadow(0 0 10px rgba(203,155,82,.4))!important;outline:1px solid rgba(218,174,102,.9)!important;outline-offset:3px;box-shadow:0 0 0 1px rgba(105,72,35,.75),0 0 18px rgba(195,143,71,.34)!important;scale:1.012;transition:filter 180ms ease,box-shadow 180ms ease,scale 180ms ease}
+.decision-tutorial .workstation-tools{z-index:62}.decision-tutorial .workstation-tools>*{pointer-events:none!important}.decision-tutorial.tutorial-practice .tutorial-highlight{pointer-events:auto!important;cursor:pointer!important}
+.decision-tutorial-panel{position:absolute;left:50%;top:50%;z-index:70;width:min(470px,78%);padding:27px 34px 30px;color:#d8c6a6;background:linear-gradient(125deg,rgba(31,21,13,.99),rgba(12,8,6,.99));border:1px solid #84633e;box-shadow:0 18px 48px rgba(0,0,0,.66),inset 0 0 24px rgba(128,89,43,.08);transform:translate(-50%,-50%);animation:tutorial-panel-in 240ms ease-out both}
+.decision-tutorial-panel>small{display:block;color:#9a7b51;font-size:9px;letter-spacing:.2em;text-align:center}.decision-tutorial-panel>h2{margin:12px 0 0;color:#e3c999;font-size:21px;font-weight:500;letter-spacing:.12em;text-align:center}.decision-tutorial-panel>h2::before{content:"[ "}.decision-tutorial-panel>h2::after{content:" ]"}.decision-tutorial-panel>p{min-height:86px;margin:20px 0 21px;color:#e5d9c5;font-size:16px;line-height:1.75;letter-spacing:.015em;text-align:center;white-space:pre-line}
+.tutorial-step-choices{display:flex;justify-content:center;padding-top:16px;border-top:1px solid rgba(117,88,54,.45)}.tutorial-step-choices.hidden{display:none}.tutorial-step-choices button{width:150px;min-height:46px;padding:10px 18px;border:1px solid rgba(151,113,66,.62);color:#cdb58e;background:rgba(64,43,24,.3);text-align:center;font-size:14px;line-height:1.4;letter-spacing:.1em}.tutorial-step-choices button.hidden{display:none}.tutorial-step-choices button:hover,.tutorial-step-choices button:focus-visible{outline:0;color:#f1d6a6;border-color:#c49658;background:rgba(119,81,38,.25);box-shadow:0 0 13px rgba(184,138,79,.18)}
+@keyframes tutorial-panel-in{from{opacity:0;transform:translate(-50%,calc(-50% + 10px))}to{opacity:1;transform:translate(-50%,-50%)}}
+
+@media(max-width:650px){.decision-tutorial-panel{width:86%;padding:22px 23px 25px}.decision-tutorial-panel>p{min-height:76px;font-size:14px}.decision-tutorial-panel>h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.decision-tutorial-panel{animation:none}}

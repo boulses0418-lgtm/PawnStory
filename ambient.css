@@ -13,3 +13,78 @@
 #game::after{background:radial-gradient(ellipse at center,transparent 64%,rgba(3,2,1,.015) 84%,rgba(2,1,1,.03) 100%),repeating-conic-gradient(from 45deg,rgba(224,191,137,.009) 0 25%,rgba(20,13,8,.007) 0 50%) 0 0/4px 4px}
 
 @media(prefers-reduced-motion:reduce){.lamp-breath,.dust-field i,.rain-layer i{animation:none}.dust-field{display:none}.rain-layer{opacity:.08}.lightning-wash,.service-window,.desk-tool,.appraisal-mat,.character{transition:none}}
+
+/* Spatial clarity pass: reveal the shop architecture without lifting the noir blacks. */
+.shop .background img{
+  filter:sepia(.64) saturate(.82) contrast(1.02) brightness(.63);
+}
+
+.service-window{
+  left:17%;
+  right:17%;
+  top:8%;
+  height:55%;
+  background:linear-gradient(to bottom,rgba(18,13,9,.04),rgba(9,6,4,.20));
+  box-shadow:0 0 0 2px #6b492c,inset 0 0 34px rgba(0,0,0,.34),0 15px 30px rgba(0,0,0,.48);
+}
+
+.window-glass{
+  background:
+    radial-gradient(ellipse at 52% 48%,transparent 42%,rgba(4,3,2,.04) 76%,rgba(2,1,1,.18) 100%),
+    linear-gradient(112deg,transparent 18%,rgba(230,207,162,.045) 34%,transparent 47%);
+  box-shadow:inset 0 0 36px 6px rgba(0,0,0,.24);
+}
+
+.service-window .character{
+  bottom:-8%;
+  width:min(42vw,510px);
+  height:101%;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,.42));
+}
+
+.service-window .character img{
+  filter:brightness(1.08) contrast(1.06) saturate(.92);
+}
+
+.pawn-counter{
+  height:33%;
+  filter:drop-shadow(0 -10px 18px rgba(0,0,0,.30));
+}
+
+.counter-surface::after{
+  background:
+    radial-gradient(ellipse at 50% 0%,transparent 0 38%,rgba(8,5,3,.16) 86%),
+    linear-gradient(to right,rgba(6,4,3,.24),transparent 20% 80%,rgba(6,4,3,.24));
+}
+
+.lamp-breath{
+  background:
+    radial-gradient(ellipse 44% 42% at 50% 37%,rgba(225,178,105,.065),transparent 72%),
+    radial-gradient(ellipse 34% 30% at 50% 70%,rgba(225,178,105,.065),transparent 68%);
+}
+
+.ambient-lightning .background img{
+  filter:sepia(.48) saturate(.78) contrast(1.04) brightness(.72);
+  transition:filter 90ms ease-out;
+}
+
+.shop .background img{transition:filter 360ms ease-out}
+
+@media(max-width:650px){
+  .service-window{left:5%;right:5%;height:55%}
+  .service-window .character{width:86vw;height:100%}
+  .pawn-counter{height:32%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .shop .background img{transition:none}
+}
+
+/* Quiet environmental clue: an old missing-child notice on the left wall. */
+.missing-child-poster{position:absolute;left:8.1%;top:20%;z-index:0;width:86px;min-height:146px;padding:12px 9px 9px;color:#39342c;background:linear-gradient(104deg,#b9ab87,#d0c29f 54%,#a99a78);box-shadow:1px 3px 9px rgba(0,0,0,.38),inset 0 0 14px rgba(74,54,29,.16);filter:sepia(.45) brightness(.72);opacity:.62;transform:rotate(-1.7deg);font-family:Georgia,"Noto Serif KR",serif;text-shadow:none;pointer-events:none;clip-path:polygon(1% 1%,31% 0,62% 1%,99% 0,100% 98%,71% 100%,38% 99%,0 100%)}
+.missing-child-poster>i{position:absolute;left:9px;right:9px;top:-4px;height:10px;background:rgba(175,154,112,.55);transform:rotate(1.2deg);box-shadow:0 1px 2px rgba(40,30,20,.18)}
+.missing-child-poster>b{display:block;padding-bottom:5px;border-bottom:1px solid rgba(55,49,40,.48);font-size:8px;line-height:1.35;letter-spacing:.02em;text-align:center}
+.poster-photo{position:relative;display:block;width:43px;height:48px;margin:7px auto 6px;overflow:hidden;background:linear-gradient(#746f64,#45443f);border:2px solid rgba(238,224,189,.45);filter:grayscale(1) contrast(.82)}
+.poster-photo::before{content:"";position:absolute;left:14px;top:8px;width:14px;height:14px;border-radius:50%;background:#252522}.poster-photo::after{content:"";position:absolute;left:8px;right:8px;bottom:-5px;height:28px;border-radius:50% 50% 0 0;background:#292925}.poster-photo u{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(235,225,197,.08) 40%,transparent 44%);z-index:2}
+.missing-child-poster small,.missing-child-poster em{display:block;color:#4b453b;font-size:6px;line-height:1.5;font-style:normal;text-align:center}.missing-child-poster em{margin-top:5px;padding-top:4px;border-top:1px dotted rgba(63,56,46,.38);font-size:5px;letter-spacing:.02em}
+@media(max-width:650px){.missing-child-poster{left:3%;top:18%;transform:scale(.78) rotate(-1.7deg);transform-origin:top left}}

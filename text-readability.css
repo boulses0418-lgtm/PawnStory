@@ -1,0 +1,70 @@
+/* Shared Korean typesetting: prefer readable phrases over character-by-character wraps. */
+:where(p,li,dd,dt,blockquote,button,b,strong,em,small,span,h1,h2){
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  text-wrap:pretty;
+}
+
+.dialogue p,#dialogue{
+  max-width:100%;
+  line-height:1.6;
+  letter-spacing:.02em;
+}
+
+.news-cutscene .news-panel b{
+  max-width:820px;
+  line-height:1.22;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+}
+.news-cutscene .news-panel em{
+  max-width:820px;
+  font-size:clamp(22px,2vw,28px);
+  line-height:1.62;
+  letter-spacing:-.012em;
+}
+.news-cutscene .news-panel em span+span{margin-top:.62em}
+
+.missing-child-poster{
+  width:96px;
+  padding-inline:10px;
+}
+.missing-child-poster>b{
+  font-size:7px;
+  line-height:1.5;
+  letter-spacing:0;
+}
+.missing-child-poster small,.missing-child-poster em{
+  line-height:1.55;
+  letter-spacing:0;
+}
+
+.appraisal-line dd{
+  min-width:0;
+  line-height:1.62;
+  letter-spacing:-.008em;
+}
+.pencil-word{
+  display:inline-block;
+  white-space:nowrap;
+}
+.pencil-char{
+  display:inline;
+  white-space:normal;
+}
+
+.post-inspect-choices button{
+  line-height:1.45;
+  letter-spacing:.015em;
+}
+
+.bill-modal article,.appraisal-sheet,.result-card,.settlement-card,.desk-appraisal-note{
+  line-height:1.5;
+}
+
+@media(max-width:650px){
+  .news-cutscene .news-panel em{font-size:clamp(17px,4.1vw,22px);line-height:1.58}
+  .missing-child-poster{width:102px}
+  .dialogue p,#dialogue{line-height:1.55;letter-spacing:.01em}
+  .appraisal-line dd{font-size:12px;line-height:1.58}
+}
