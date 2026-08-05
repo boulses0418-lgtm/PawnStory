@@ -1,16 +1,29 @@
 {
-  "id": "case01",
-  "title": "문 앞에 놓인 반지",
-  "day": 1,
-  "customer": {"name": "김혜진", "role": "실종 소녀의 어머니"},
+  "id": "minseo_ring_tutorial",
+  "title": "민서의 반지",
+  "episodeType": "prologue_tutorial",
+  "customer": {"name": "김혜진", "visibleRole": "신원을 밝히지 않은 여성"},
   "item": {
-    "name": "닳아버린 은반지",
+    "name": "오래된 소형 금반지",
     "appraisalValue": 80000,
     "loanAmount": 35000,
     "collateralValue": 80000,
     "status": "unpledged",
-    "inscription": "우리 민서에게 — 엄마가"
+    "inscription": "민서"
   },
-  "dailyCollateralQuota": 1000000,
+  "hiddenTruth": {
+    "identity": "민서의 어머니 김혜진",
+    "ownsRing": true,
+    "relationToMinseo": "어머니",
+    "reasonForMoney": "그날 밤 들어온 민서 관련 제보를 직접 확인하러 가기 위한 교통비와 현금"
+  },
+  "playerVisibleFacts": [
+    "반지는 오래 사용되었다.",
+    "금 함량과 중량이 낮아 담보 가치는 약 80,000원이다.",
+    "반지 안쪽에 ‘민서’라는 이름이 새겨져 있다.",
+    "여성은 오늘 밤 안에 현금이 필요하다고 말했다.",
+    "여성은 며칠 안에 반지를 찾으러 오겠다고 말했다."
+  ],
+  "mainGameDailyTarget": 1000000,
   "note": "file:// 실행 호환성을 위해 실제 대사는 game.js에 내장되어 있습니다."
 }

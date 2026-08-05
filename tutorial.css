@@ -1,0 +1,80 @@
+.observed-facts {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+  color: #c8baa3;
+  line-height: 1.75;
+}
+
+.inscription-label {
+  margin: 1rem 0 .35rem;
+  color: #8f816e;
+}
+
+.inscription {
+  margin: .25rem 0 1.2rem;
+  padding: .65rem 1rem;
+  border-left: 2px solid #8b704a;
+  color: #e3c994;
+  font-size: 1.65rem;
+  letter-spacing: .18em;
+}
+
+.end small {
+  margin-top: .8rem;
+  color: #766c60;
+  letter-spacing: .05em;
+}
+
+.end p {
+  margin: .25rem 0;
+  color: #b4a58e;
+}
+
+.decision-actions > [data-choice="trade"]::after {
+  content: none;
+}
+
+/* #speaker is a direct child of .dialogue. A clip-path on the parent clipped it. */
+.shop .dialogue {
+  position: absolute;
+  overflow: visible;
+  clip-path: none;
+}
+
+#speaker {
+  top: -18px;
+  left: 24px;
+  z-index: 10;
+}
+
+.desk-appraisal-note dl { margin: 2px 0 0; }
+.desk-appraisal-note dl div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dotted #81745b; }
+.desk-appraisal-note dt { font-size: 9px; color: #665a46; }
+.desk-appraisal-note dd { margin: 0; font-size: 10px; text-align: right; }
+.desk-appraisal-note p { margin: 3px 0 0; font-size: 9px; line-height: 1.35; color: #665a46; }
+.desk-appraisal-note .hidden { display: none; }
+
+body:not(.inspection-value) .contract b,
+body:not(.inspection-value) .contract small { visibility: hidden; }
+
+.telephone { opacity: 0; visibility: hidden; transition: opacity 250ms ease; }
+.inspection-inscription .telephone { opacity: .62; visibility: visible; }
+.inspection-value.workbench-decision .telephone { opacity: 1; }
+
+.inspection-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin: 12px 0; }
+.inspection-actions .sub-action { margin: 0; padding: 9px 8px; font-size: 12px; }
+.inspection-actions button:disabled,#askItem:disabled { cursor: default; opacity: .35; }
+.inspection-finding { margin-top: 10px; padding: 10px 13px; border-left: 2px solid #59452f; background: rgba(5,4,3,.25); }
+.inspection-finding.hidden { display: none; }
+.inspection-finding b { color: #b9945d; font-size: 13px; letter-spacing: .1em; }
+.inspection-finding p { margin: 7px 0; color: #c8baa3; }
+.inspection-finding strong { color: #dfc18c; font-size: 18px; font-weight: 400; }
+
+@media(max-width:899px) {
+  #speaker { top: -15px; left: 18px; z-index: 10; }
+}
+
+@media(max-width:650px) {
+  .inspection-actions { grid-template-columns: 1fr; }
+  .inspect { max-height: 96%; overflow-y: auto; }
+}

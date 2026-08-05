@@ -1,0 +1,9 @@
+{
+  "name": "pawn-story-prologue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "전당포 이야기 웹 프롤로그·튜토리얼",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

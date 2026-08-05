@@ -34,14 +34,14 @@
   let newsIndex = 0;
   let newsTransitioning = false;
   let goalCelebrated = false;
+  let inspectionStage = 0;
 
-  const OPENING_STAGE = Object.freeze({ NEWS: 'NEWS', BILL: 'BILL', MONOLOGUE: 'MONOLOGUE', GOAL: 'GOAL', CUSTOMER_ENTER: 'CUSTOMER_ENTER', PLAYING: 'PLAYING' });
+  const OPENING_STAGE = Object.freeze({ NEWS: 'NEWS', CUSTOMER_ENTER: 'CUSTOMER_ENTER', PLAYING: 'PLAYING', DEPARTURE: 'DEPARTURE', BILL: 'BILL', MONOLOGUE: 'MONOLOGUE', ENDING: 'ENDING' });
   let openingStage = OPENING_STAGE.PLAYING;
 
   const newsItems = [
-    { category: '경제', title: '공과금과 임대료 부담 증가…', body: '소규모 자영업자의 폐업이 계속해서 늘고 있습니다.', relatedEvent: 'shop_closure' },
-    { category: '사회', title: '최근 실종 및 납치 사건 증가…', body: '경찰은 시민들에게 늦은 시간 외출에 주의할 것을 당부했습니다.', relatedEvent: 'kidnapping' },
-    { category: '경제', title: '금값이 연일 최고가 기록…', body: '금값 상승으로 전당포 이용자가 증가하고 있습니다.', relatedEvent: 'gold_ring' }
+    { category: '사회', title: '실종 아동 수색 계속', body: '어젯밤 9시 무렵부터 실종된 여덟 살 아동 민서에 대한 수색이 계속되고 있습니다. 경찰은 시민들의 제보를 요청했습니다.' },
+    { category: '생활', title: '밤사이 강한 비', body: '오늘 밤 늦게까지 많은 비가 이어질 전망입니다. 시민들은 귀가길 안전에 유의하시기 바랍니다.' }
   ];
 
   const openingAudio = Object.fromEntries(Object.entries({
@@ -58,59 +58,58 @@
   }));
 
   const openingMonologue = [
-    { speaker: '나', text: '...폐업이라.', pose: 'idle' },
-    { speaker: '나', text: '남 이야기가 아니네.', pose: 'idle' },
-    { speaker: '나', text: '전기요금에, 관리비에, 월세까지...', pose: 'idle' },
-    { speaker: '나', text: '오늘 안에 100만원을 마련해야 해.', pose: 'idle' },
-    { speaker: '나', text: '...이번에도 손님들이 맡기는 물건으로 버텨야겠지.', pose: 'idle' },
-    { speaker: '나', text: '가게를 열자.', pose: 'idle' }
+    { speaker: '나', text: '...백만 원.', pose: 'idle' },
+    { speaker: '나', text: '오늘 안에 마련해야 한다.', pose: 'idle' },
+    { speaker: '', text: '……', pose: 'idle', wait: 900 },
+    { speaker: '나', text: '이제부터가 시작이군.', pose: 'idle' }
   ];
 
   const intro = [
-    { speaker: '주인', text: '어서 오세요. 무엇을 맡기러 오셨습니까?', pose: 'idle' },
-    { speaker: '여인', text: '잠깐이면 돼요. 꼭 맡겨야 할 물건이 있어요.', pose: 'anxious' },
-    { speaker: '주인', text: '물건부터 보여주시죠.', pose: 'idle' },
-    { speaker: '여인', text: '이 반지예요. 얼마든 좋으니 오늘 안에 돈을 주세요.', pose: 'desperate', ring: true },
-    { speaker: '주인', text: '은반지군요. 안쪽에… “우리 민서에게, 엄마가.”', pose: 'idle' },
-    { speaker: '여인', text: '그 이름은 읽지 마세요!', pose: 'surprised' },
-    { speaker: '주인', text: '실종 전단에서 본 이름입니다. 이 반지, 정말 당신 물건입니까?', pose: 'idle' },
-    { speaker: '여인', text: '제 딸의 물건이에요. 아이를 찾으려면 돈이 필요해요. 제발… 결정해 주세요.', pose: 'desperate' }
+    { speaker: '여인', text: '...아직 영업하시나요?', pose: 'anxious' },
+    { speaker: '주인', text: '무슨 물건입니까?', pose: 'idle' },
+    { speaker: '여인', text: '반지 하나를 맡기고 싶어요.', pose: 'anxious' },
+    { speaker: '여인', text: '많이는 필요하지 않아요.', pose: 'idle' },
+    { speaker: '여인', text: '오늘 밤에 쓸 현금만 있으면 돼요.', pose: 'anxious' },
+    { speaker: '여인', text: '비싼 물건이 아니라는 건 알아요.', pose: 'idle' },
+    { speaker: '여인', text: '그래도 지금 제게 남은 건 이것뿐이에요.', pose: 'anxious' },
+    { speaker: '여인', text: '팔려는 게 아니에요.', pose: 'idle' },
+    { speaker: '여인', text: '며칠 안에 반드시 찾으러 올게요.', pose: 'anxious' }
   ];
 
   const askLines = [
-    { speaker: '주인', text: '반지를 마지막으로 본 게 언제입니까?', pose: 'idle' },
-    { speaker: '', text: '……', pose: 'anxious', wait: 2000 },
-    { speaker: '여인', text: '민서가 사라진 날 아침이요. 그런데 이 반지는… 오늘 제 문 앞에 놓여 있었어요.', pose: 'surprised' },
-    { speaker: '주인', text: '누군가 일부러 돌려놓았다는 말이군요.', pose: 'idle' }
+    { speaker: '주인', text: '왜 오늘 밤 안에 필요합니까?', pose: 'idle' },
+    { speaker: '', text: '……', pose: 'anxious', wait: 900 },
+    { speaker: '여인', text: '...꼭 가봐야 할 곳이 있어요.', pose: 'anxious' },
+    { speaker: '여인', text: '그것만 말씀드릴게요.', pose: 'idle' }
   ];
 
   const outcomes = {
     trade: {
       dialogue: [
-        { speaker: '주인', text: '감정가는 팔만 원. 담보 대출금으로 삼만 오천 원을 드리겠습니다.', pose: 'idle' },
-        { speaker: '여인', text: '고마워요… 민서를 찾으면 반드시 돈을 갚고 반지를 찾으러 올게요.', pose: 'anxious' }
+        { speaker: '주인', text: '담보 평가액은 팔만 원입니다. 기한 안에 갚으면 반지는 돌려드립니다.', pose: 'idle' },
+        { speaker: '여인', text: '...감사합니다.', pose: 'anxious' },
+        { speaker: '여인', text: '며칠 안에 꼭 돌아올게요.', pose: 'idle' }
       ],
-      title: '담보 대출을 승인했습니다', text: '대출금 3만 5천 원을 지급하고 감정가 8만 원의 반지를 담보로 보관했습니다.', money: -35000, collateral: 80000, loan: 35000, trust: 5,
-      item: '담보 보관 · 상환 대기', pledgeStatus: 'active', headline: '실종 소녀의 반지, 전당포에 담보로 맡겨져',
-      article: '전당포에 실종 학생의 것으로 추정되는 반지가 담보물로 들어왔다. 경찰은 반지의 입수 경위를 조사하고 있다.'
+      title: '담보를 받았습니다', text: '기한 내 상환하면 반지를 돌려주는 조건으로 접수했습니다.', money: -35000, collateral: 80000, loan: 35000, trust: 0,
+      item: '접수 완료', pledgeStatus: 'active'
     },
     refuse: {
       dialogue: [
-        { speaker: '주인', text: '사연이 불분명한 물건은 받을 수 없습니다.', pose: 'idle' },
-        { speaker: '여인', text: '그럼… 다른 곳을 찾아볼게요. 시간이 없어요.', pose: 'desperate' }
+        { speaker: '주인', text: '이 반지는 담보로 받을 수 없습니다.', pose: 'idle' },
+        { speaker: '여인', text: '...그렇군요.', pose: 'anxious' },
+        { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
-      title: '거래를 거절했습니다', text: '돈은 지켰지만 중요한 단서와 손님을 돌려보냈습니다.', money: 0, trust: -8,
-      collateral: 0, loan: 0, item: '손님이 회수', pledgeStatus: 'none', headline: '단서와 함께 사라진 의문의 여성',
-      article: '지역 전당포를 찾았던 여성이 거래를 거절당한 뒤 자취를 감췄다. 반지의 행방도 알 수 없다.'
+      title: '담보를 거절했습니다', text: '반지는 여성에게 돌려주었습니다.', money: 0, trust: 0,
+      collateral: 0, loan: 0, item: '거래 거절', pledgeStatus: 'none'
     },
     report: {
       dialogue: [
-        { speaker: '주인', text: '이건 거래할 물건이 아닙니다. 경찰에 확인부터 하죠.', pose: 'idle' },
-        { speaker: '여인', text: '경찰은 믿지 않아요! 하지만… 민서를 찾을 수 있다면…', pose: 'surprised' }
+        { speaker: '주인', text: '거래 전에 경찰에 물건을 확인하겠습니다.', pose: 'idle' },
+        { speaker: '여인', text: '...그렇군요.', pose: 'anxious' },
+        { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
-      title: '경찰에 신고했습니다', text: '반지를 증거물로 넘겼습니다. 현금 지출 없이 수사에 협조했습니다.', money: 0, trust: 12,
-      collateral: 0, loan: 0, item: '경찰 증거물', pledgeStatus: 'evidence', headline: '전당포 주인의 신고, 실종 사건 새 국면',
-      article: '전당포 주인의 신고로 중요 증거물이 확보됐다. 반지에서는 가족의 것이 아닌 지문이 발견됐다.'
+      title: '확인을 요청했습니다', text: '거래를 보류하고 경찰에 물건 확인을 요청했습니다.', money: 0, trust: 0,
+      collateral: 0, loan: 0, item: '확인 대기', pledgeStatus: 'review'
     }
   };
 
@@ -124,8 +123,9 @@
 
   function updateStatus() {
     $('#cashStatus').textContent = won(state.money);
-    $('#collateralStatus').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
-    $('#trustStatus').textContent = state.trust;
+    $('#collateralStatus').textContent = won(state.collateral);
+    const trustStatus = $('#trustStatus');
+    if (trustStatus) trustStatus.textContent = state.trust;
     $('#goalProgress').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
     $('#goalBar').style.width = `${Math.min(100, state.collateral / state.collateralQuota * 100)}%`;
     if (state.collateral >= state.collateralQuota && !goalCelebrated) {
@@ -276,13 +276,64 @@
   function openChoices() {
     activateWorkbenchDecision();
     $('#choiceHint').textContent = state.asked
-      ? '문 앞에서 발견됐다는 증언을 들었습니다. 대출 조건과 사건 단서를 함께 판단하세요.'
-      : '감정가 전체가 아니라 ₩35,000을 빌려주고 반지를 담보로 확보합니다.';
+      ? '여성은 꼭 가봐야 할 곳이 있다고만 답했습니다. 확인된 사실만으로 판단하세요.'
+      : '기한 안에 돈을 갚으면 돌려주는 담보 거래입니다. 확인된 사실만으로 판단하세요.';
   }
 
   function showItemBriefing() {
     inspectReturn = 'workbench';
     show('inspect');
+  }
+
+  function setInspectionStage(stage) {
+    inspectionStage = Math.max(inspectionStage, stage);
+    document.body.classList.toggle('inspection-exterior', inspectionStage >= 1);
+    document.body.classList.toggle('inspection-inscription', inspectionStage >= 2);
+    document.body.classList.toggle('inspection-value', inspectionStage >= 3);
+
+    if (inspectionStage >= 1) {
+      $('#inspectionTitle').textContent = '소형 금반지';
+      $('#exteriorFinding').classList.remove('hidden');
+      $('#inspectExterior').disabled = true;
+      $('#inspectInscription').disabled = false;
+      $('#recordName').textContent = '소형 금반지';
+      $('#recordCondition').textContent = '사용감 있음';
+      $('#recordNote').textContent = '외형 조사를 완료했습니다.';
+    }
+    if (inspectionStage >= 2) {
+      $('#inscriptionFinding').classList.remove('hidden');
+      $('#inspectInscription').disabled = true;
+      $('#inspectValue').disabled = false;
+      $('#recordInscriptionRow').classList.remove('hidden');
+      $('#recordInscription').textContent = '민서';
+      $('#recordNote').textContent = '안쪽에 작은 글씨가 새겨져 있다.';
+    }
+    if (inspectionStage >= 3) {
+      $('#valueFinding').classList.remove('hidden');
+      $('#inspectValue').disabled = true;
+      $('#askItem').disabled = state.asked;
+      $('#recordValue').textContent = '₩80,000';
+      $('#recordNote').textContent = '금 함량과 중량이 낮다.';
+    }
+  }
+
+  function resetInspection() {
+    inspectionStage = 0;
+    document.body.classList.remove('inspection-exterior', 'inspection-inscription', 'inspection-value');
+    $('#inspectionTitle').textContent = '미감정 물품';
+    $('#exteriorFinding').classList.add('hidden');
+    $('#inscriptionFinding').classList.add('hidden');
+    $('#valueFinding').classList.add('hidden');
+    $('#inspectExterior').disabled = false;
+    $('#inspectInscription').disabled = true;
+    $('#inspectValue').disabled = true;
+    $('#recordName').textContent = '—';
+    $('#recordCondition').textContent = '미감정';
+    $('#recordValue').textContent = '—';
+    $('#recordInscription').textContent = '—';
+    $('#recordInscriptionRow').classList.add('hidden');
+    $('#recordNote').textContent = '물건을 조사하세요.';
+    $('#askItem').disabled = true;
   }
 
   function renderNewsItem() {
@@ -291,6 +342,7 @@
     $('#newsCategory').textContent = `[${item.category}]`;
     $('#newsTitle').textContent = item.title;
     $('#newsBody').textContent = item.body;
+    $('#newsProgress').textContent = `${newsIndex + 1} / ${newsItems.length}`;
     $('#openingTv').dataset.relatedEvent = item.relatedEvent;
     newsTransitioning = false;
     addOpeningTimer(advanceNews, 2800);
@@ -323,13 +375,13 @@
         renderNewsItem();
       } else {
         tv.classList.add('tv-off');
-        addOpeningTimer(startBillSequence, 520);
+        addOpeningTimer(beginCustomerArrival, 700);
       }
     }, 180);
   }
 
   function startBillSequence() {
-    if (!openingActive || openingStage !== OPENING_STAGE.NEWS) return;
+    if (!openingActive || openingStage !== OPENING_STAGE.DEPARTURE) return;
     clearOpeningTimers();
     stopOpeningAudio('tvStatic');
     openingStage = OPENING_STAGE.BILL;
@@ -360,36 +412,30 @@
     $('#openingCurtain').className = 'opening-curtain hidden';
     $('#fluorescentFlash').classList.remove('is-flickering');
     stopOpeningOneShots();
-    const beforeItemReveal = intro.slice(0, 4);
-    const afterItemReveal = intro.slice(4);
+    const beforeItemReveal = intro.slice(0, 3);
+    const afterItemReveal = intro.slice(3);
     beginDialogue(beforeItemReveal, () => {
       revealItem(() => beginDialogue(afterItemReveal, showItemBriefing));
     });
   }
 
-  function finishOpening(skipped = false) {
+  function beginCustomerArrival() {
     if (openingFinishing) return;
     openingFinishing = true;
     clearOpeningTimers();
     clearTimeout(timer);
     typing = false;
-    $('#dailyGoal').classList.remove('hidden');
-    $('#billModal').classList.add('hidden');
-    $('#utilityBill').className = 'utility-bill hidden';
     $('#openingTv').className = 'opening-tv hidden';
-    document.body.classList.remove('opening-monologue');
-    openingStage = OPENING_STAGE.GOAL;
-    updateStatus();
-    if (skipped) {
-      startFirstCustomer();
-      return;
-    }
+    openingStage = OPENING_STAGE.CUSTOMER_ENTER;
+    playOpeningAudio('doorBell', { volume: .16, fallback: () => playOpeningSfx('bell') });
+    document.body.classList.add('customer-arriving');
     addOpeningTimer(() => {
-      openingStage = OPENING_STAGE.CUSTOMER_ENTER;
-      playOpeningAudio('doorBell', { volume: .16, fallback: () => playOpeningSfx('bell') });
-      document.body.classList.add('customer-arriving');
-      addOpeningTimer(startFirstCustomer, 1700);
-    }, 800);
+      startFirstCustomer();
+    }, 1400);
+  }
+
+  function finishOpening() {
+    beginCustomerArrival();
   }
 
   function beginOpeningMonologue() {
@@ -398,7 +444,41 @@
     $('#billModal').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
     document.body.classList.add('opening-monologue');
-    beginDialogue(openingMonologue, () => finishOpening(false));
+    beginDialogue(openingMonologue, finishPrologue);
+  }
+
+  function finishPrologue() {
+    openingStage = OPENING_STAGE.ENDING;
+    inputLocked = true;
+    clearOpeningTimers();
+    const curtain = $('#openingCurtain');
+    curtain.className = 'opening-curtain';
+    document.body.classList.add('prologue-ending');
+    addOpeningTimer(() => {
+      show('end');
+      document.body.classList.remove('opening-active', 'opening-monologue', 'prologue-ending');
+      inputLocked = false;
+    }, 1600);
+  }
+
+  function beginCustomerDeparture() {
+    show('shop');
+    openingActive = true;
+    openingStage = OPENING_STAGE.DEPARTURE;
+    inputLocked = true;
+    textEl.textContent = '';
+    speakerEl.textContent = '';
+    mark.hidden = true;
+    document.body.classList.add('customer-leaving');
+    if (state.choice === 'trade') ring.classList.remove('hidden');
+    else ring.classList.add('hidden');
+    addOpeningTimer(() => {
+      $('#character').classList.add('has-left');
+    }, 350);
+    addOpeningTimer(() => {
+      inputLocked = false;
+      startBillSequence();
+    }, 1800);
   }
 
   function beginOpening() {
@@ -423,7 +503,9 @@
     curtain.className = 'opening-curtain';
     $('#fluorescentFlash').classList.remove('is-flickering');
     document.body.classList.add('opening-active');
-    document.body.classList.remove('opening-monologue', 'customer-arriving');
+    document.body.classList.remove('opening-monologue', 'customer-arriving', 'customer-leaving', 'prologue-ending');
+    $('#character').classList.remove('has-left');
+    resetInspection();
     try { getAudioContext(); } catch (_) { /* Audio is optional. */ }
     playOpeningAudio('rain', { loop: true, volume: .055 });
     addOpeningTimer(() => curtain.classList.add('is-revealing'), 40);
@@ -547,8 +629,9 @@
     $('#resultTitle').textContent = outcome.title;
     $('#resultText').textContent = outcome.text;
     $('#moneyChange').textContent = outcome.money ? `− ${won(outcome.money)}` : '변화 없음';
-    $('#collateralChange').textContent = outcome.collateral ? `+ ${won(outcome.collateral)}` : '변화 없음';
-    $('#trustChange').textContent = `${outcome.trust + (state.asked ? 2 : 0) >= 0 ? '+' : ''}${outcome.trust + (state.asked ? 2 : 0)}`;
+    $('#collateralChange').textContent = won(80000);
+    const trustChange = $('#trustChange');
+    if (trustChange) trustChange.textContent = `${outcome.trust + (state.asked ? 2 : 0) >= 0 ? '+' : ''}${outcome.trust + (state.asked ? 2 : 0)}`;
     $('#itemResult').textContent = outcome.item;
     show('result');
   }
@@ -565,13 +648,15 @@
     $('#finalMoney').textContent = won(state.money);
     $('#settleCollateral').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
     $('#quotaResult').textContent = state.collateral >= state.collateralQuota ? '달성' : `미달성 · ${won(state.collateralQuota - state.collateral)} 부족`;
-    $('#finalTrust').textContent = `${state.trust} (${state.trust - initialState.trust >= 0 ? '+' : ''}${state.trust - initialState.trust})`;
+    const finalTrust = $('#finalTrust');
+    if (finalTrust) finalTrust.textContent = `${state.trust} (${state.trust - initialState.trust >= 0 ? '+' : ''}${state.trust - initialState.trust})`;
     $('#finalItem').textContent = state.item;
     $('#settleNote').textContent = state.asked ? '손님의 추가 증언을 기록했습니다.' : '확인하지 못한 이야기가 남아 있습니다.';
     show('settlement');
   }
 
   function askAboutItem() {
+    if (inspectionStage < 3) return;
     if (state.asked) { show('shop'); return; }
     state.asked = true;
     $('#askItem').textContent = '질문 완료';
@@ -600,14 +685,15 @@
     itemReveal.className = 'item-reveal';
     $('#character').classList.remove('is-presenting');
     document.body.classList.remove('item-cinematic-lock');
-    document.body.classList.remove('opening-active', 'opening-monologue', 'customer-arriving');
+    document.body.classList.remove('opening-active', 'opening-monologue', 'customer-arriving', 'customer-leaving', 'prologue-ending');
+    $('#character').classList.remove('has-left');
     inputLocked = false;
     revealRunning = false;
     deactivateWorkbenchDecision();
     state = { ...initialState };
     ring.classList.add('hidden');
     $('#askItem').textContent = '더 물어보기';
-    $('#askItem').disabled = false;
+    resetInspection();
     textEl.textContent = '';
     $('#dailyGoal').classList.add('hidden');
     $('#skipOpening').classList.add('hidden');
@@ -632,9 +718,14 @@
   $('#closeBill').addEventListener('click', beginOpeningMonologue);
   $('#skipOpening').addEventListener('click', () => { if (openingActive) finishOpening(true); });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && openingActive) finishOpening(true);
+    if (event.key !== 'Escape' || !openingActive) return;
+    if (openingStage === OPENING_STAGE.BILL && !$('#billModal').classList.contains('hidden')) beginOpeningMonologue();
+    else if (openingStage === OPENING_STAGE.NEWS) finishOpening();
   });
   $('#dialogueBox').addEventListener('click', advanceDialogue);
+  $('#inspectExterior').addEventListener('click', () => setInspectionStage(1));
+  $('#inspectInscription').addEventListener('click', () => { if (inspectionStage >= 1) setInspectionStage(2); });
+  $('#inspectValue').addEventListener('click', () => { if (inspectionStage >= 2) setInspectionStage(3); });
   ring.addEventListener('click', (event) => {
     event.stopPropagation();
     if (!decisionActive) openInspection('shop');
@@ -672,10 +763,10 @@
   $('#actionContract').addEventListener('click', () => { if (decisionActive && !inputLocked) choose('trade'); });
   $('#actionPhone').addEventListener('click', () => { if (decisionActive && !inputLocked) { setPose('surprised'); choose('report'); } });
   $('#inspectFromChoice').addEventListener('click', () => openInspection('choice'));
-  $('#close').addEventListener('click', () => inspectReturn === 'workbench' ? activateWorkbenchDecision() : show(inspectReturn));
+  $('#close').addEventListener('click', () => inspectReturn === 'workbench' && inspectionStage >= 3 ? activateWorkbenchDecision() : show('shop'));
   $('#askItem').addEventListener('click', askAboutItem);
   document.querySelectorAll('[data-choice]').forEach((button) => button.addEventListener('click', () => choose(button.dataset.choice)));
-  $('#resultNext').addEventListener('click', showNewspaper);
+  $('#resultNext').addEventListener('click', beginCustomerDeparture);
   $('#fold').addEventListener('click', showSettlement);
   $('#closeDay').addEventListener('click', () => show('end'));
   $('#restart').addEventListener('click', resetGame);
