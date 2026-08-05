@@ -31,17 +31,43 @@
   let openingFinishing = false;
   let openingTimers = [];
   let audioContext = null;
+  let newsIndex = 0;
+  let newsTransitioning = false;
+  let goalCelebrated = false;
+
+  const OPENING_STAGE = Object.freeze({ NEWS: 'NEWS', BILL: 'BILL', MONOLOGUE: 'MONOLOGUE', GOAL: 'GOAL', CUSTOMER_ENTER: 'CUSTOMER_ENTER', PLAYING: 'PLAYING' });
+  let openingStage = OPENING_STAGE.PLAYING;
+
+  const newsItems = [
+    { category: '경제', title: '공과금과 임대료 부담 증가…', body: '소규모 자영업자의 폐업이 계속해서 늘고 있습니다.', relatedEvent: 'shop_closure' },
+    { category: '사회', title: '최근 실종 및 납치 사건 증가…', body: '경찰은 시민들에게 늦은 시간 외출에 주의할 것을 당부했습니다.', relatedEvent: 'kidnapping' },
+    { category: '경제', title: '금값이 연일 최고가 기록…', body: '금값 상승으로 전당포 이용자가 증가하고 있습니다.', relatedEvent: 'gold_ring' }
+  ];
+
+  const openingAudio = Object.fromEntries(Object.entries({
+    rain: 'assets/audio/rain.mp3',
+    tvStatic: 'assets/audio/tv-static.mp3',
+    fluorescent: 'assets/audio/fluorescent-flicker.mp3',
+    paperSlide: 'assets/audio/paper-slide.mp3',
+    paperDrop: 'assets/audio/paper-drop.mp3',
+    doorBell: 'assets/audio/door-bell.mp3'
+  }).map(([name, source]) => {
+    const audio = new Audio(source);
+    audio.preload = 'auto';
+    return [name, audio];
+  }));
 
   const openingMonologue = [
-    { speaker: '주인', text: '...또 독촉장이네.', pose: 'idle' },
-    { speaker: '주인', text: '오늘 안에 100만원은 마련해야 해.', pose: 'idle' },
-    { speaker: '주인', text: '...이번에도 손님들이 맡기는 물건으로 버텨야겠지.', pose: 'idle' },
-    { speaker: '주인', text: '좋아.', pose: 'idle' },
-    { speaker: '주인', text: '가게를 열자.', pose: 'idle' }
+    { speaker: '나', text: '...폐업이라.', pose: 'idle' },
+    { speaker: '나', text: '남 이야기가 아니네.', pose: 'idle' },
+    { speaker: '나', text: '전기요금에, 관리비에, 월세까지...', pose: 'idle' },
+    { speaker: '나', text: '오늘 안에 100만원을 마련해야 해.', pose: 'idle' },
+    { speaker: '나', text: '...이번에도 손님들이 맡기는 물건으로 버텨야겠지.', pose: 'idle' },
+    { speaker: '나', text: '가게를 열자.', pose: 'idle' }
   ];
 
   const intro = [
-    { speaker: '주인', text: '문 닫을 시간이 다 됐는데… 무슨 일이십니까?', pose: 'idle' },
+    { speaker: '주인', text: '어서 오세요. 무엇을 맡기러 오셨습니까?', pose: 'idle' },
     { speaker: '여인', text: '잠깐이면 돼요. 꼭 맡겨야 할 물건이 있어요.', pose: 'anxious' },
     { speaker: '주인', text: '물건부터 보여주시죠.', pose: 'idle' },
     { speaker: '여인', text: '이 반지예요. 얼마든 좋으니 오늘 안에 돈을 주세요.', pose: 'desperate', ring: true },
@@ -102,6 +128,12 @@
     $('#trustStatus').textContent = state.trust;
     $('#goalProgress').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
     $('#goalBar').style.width = `${Math.min(100, state.collateral / state.collateralQuota * 100)}%`;
+    if (state.collateral >= state.collateralQuota && !goalCelebrated) {
+      goalCelebrated = true;
+      $('#dailyGoal').classList.add('goal-complete');
+      playOpeningSfx('bell');
+      window.setTimeout(() => $('#dailyGoal').classList.remove('goal-complete'), 900);
+    }
   }
 
   function addOpeningTimer(callback, delay) {
@@ -125,15 +157,15 @@
     try {
       const context = getAudioContext();
       const now = context.currentTime;
-      if (type === 'slide') {
+      if (type === 'slide' || type === 'static') {
         const buffer = context.createBuffer(1, Math.floor(context.sampleRate * .42), context.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
         const source = context.createBufferSource();
         const filter = context.createBiquadFilter();
         const gain = context.createGain();
-        filter.type = 'lowpass'; filter.frequency.value = 850;
-        gain.gain.setValueAtTime(.022, now); gain.gain.exponentialRampToValueAtTime(.001, now + .42);
+        filter.type = type === 'static' ? 'highpass' : 'lowpass'; filter.frequency.value = type === 'static' ? 1700 : 850;
+        gain.gain.setValueAtTime(type === 'static' ? .014 : .022, now); gain.gain.exponentialRampToValueAtTime(.001, now + .42);
         source.buffer = buffer; source.connect(filter).connect(gain).connect(context.destination); source.start(now);
       } else if (type === 'thud') {
         const oscillator = context.createOscillator(); const gain = context.createGain();
@@ -149,6 +181,27 @@
         });
       }
     } catch (_) { /* The visual sequence remains playable when audio is unavailable. */ }
+  }
+
+  function playOpeningAudio(name, { loop = false, volume = .12, fallback = null } = {}) {
+    const audio = openingAudio[name];
+    if (!audio) { if (fallback) fallback(); return; }
+    audio.loop = loop;
+    audio.volume = volume;
+    audio.currentTime = 0;
+    const promise = audio.play();
+    if (promise) promise.catch(() => { if (fallback) fallback(); });
+  }
+
+  function stopOpeningAudio(name) {
+    const audio = openingAudio[name];
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+  }
+
+  function stopOpeningOneShots() {
+    ['tvStatic', 'fluorescent', 'paperSlide', 'paperDrop', 'doorBell'].forEach(stopOpeningAudio);
   }
 
   function setPose(pose) {
@@ -232,14 +285,81 @@
     show('inspect');
   }
 
+  function renderNewsItem() {
+    const item = newsItems[newsIndex];
+    if (!item || openingStage !== OPENING_STAGE.NEWS) return;
+    $('#newsCategory').textContent = `[${item.category}]`;
+    $('#newsTitle').textContent = item.title;
+    $('#newsBody').textContent = item.body;
+    $('#openingTv').dataset.relatedEvent = item.relatedEvent;
+    newsTransitioning = false;
+    addOpeningTimer(advanceNews, 2800);
+  }
+
+  function startNews() {
+    if (!openingActive || openingStage !== OPENING_STAGE.NEWS) return;
+    newsIndex = 0;
+    newsTransitioning = true;
+    $('#openingTv').className = 'opening-tv tv-starting';
+    playOpeningAudio('tvStatic', { loop: true, volume: .035, fallback: () => playOpeningSfx('static') });
+    addOpeningTimer(() => {
+      $('#openingTv').classList.remove('tv-starting');
+      newsTransitioning = false;
+      renderNewsItem();
+    }, 620);
+  }
+
+  function advanceNews() {
+    if (!openingActive || openingStage !== OPENING_STAGE.NEWS || newsTransitioning) return;
+    newsTransitioning = true;
+    clearOpeningTimers();
+    const tv = $('#openingTv');
+    tv.classList.add('news-static');
+    playOpeningSfx('static');
+    addOpeningTimer(() => {
+      tv.classList.remove('news-static');
+      newsIndex += 1;
+      if (newsIndex < newsItems.length) {
+        renderNewsItem();
+      } else {
+        tv.classList.add('tv-off');
+        addOpeningTimer(startBillSequence, 520);
+      }
+    }, 180);
+  }
+
+  function startBillSequence() {
+    if (!openingActive || openingStage !== OPENING_STAGE.NEWS) return;
+    clearOpeningTimers();
+    stopOpeningAudio('tvStatic');
+    openingStage = OPENING_STAGE.BILL;
+    $('#openingTv').className = 'opening-tv hidden';
+    addOpeningTimer(() => {
+      const bill = $('#utilityBill');
+      bill.className = 'utility-bill is-arriving';
+      playOpeningAudio('paperSlide', { volume: .12, fallback: () => playOpeningSfx('slide') });
+    }, 250);
+    addOpeningTimer(() => {
+      const bill = $('#utilityBill');
+      bill.className = 'utility-bill is-landed';
+      playOpeningAudio('paperDrop', { volume: .16, fallback: () => playOpeningSfx('thud') });
+    }, 1150);
+  }
+
   function startFirstCustomer() {
     clearOpeningTimers();
     openingActive = false;
     openingFinishing = false;
+    openingStage = OPENING_STAGE.PLAYING;
+    newsTransitioning = false;
     document.body.classList.remove('opening-active', 'opening-monologue', 'customer-arriving');
     $('#skipOpening').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
     $('#billModal').classList.add('hidden');
+    $('#openingTv').className = 'opening-tv hidden';
+    $('#openingCurtain').className = 'opening-curtain hidden';
+    $('#fluorescentFlash').classList.remove('is-flickering');
+    stopOpeningOneShots();
     const beforeItemReveal = intro.slice(0, 4);
     const afterItemReveal = intro.slice(4);
     beginDialogue(beforeItemReveal, () => {
@@ -256,21 +376,25 @@
     $('#dailyGoal').classList.remove('hidden');
     $('#billModal').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
+    $('#openingTv').className = 'opening-tv hidden';
     document.body.classList.remove('opening-monologue');
+    openingStage = OPENING_STAGE.GOAL;
     updateStatus();
     if (skipped) {
       startFirstCustomer();
       return;
     }
     addOpeningTimer(() => {
-      playOpeningSfx('bell');
+      openingStage = OPENING_STAGE.CUSTOMER_ENTER;
+      playOpeningAudio('doorBell', { volume: .16, fallback: () => playOpeningSfx('bell') });
       document.body.classList.add('customer-arriving');
-      addOpeningTimer(startFirstCustomer, 1300);
+      addOpeningTimer(startFirstCustomer, 1700);
     }, 800);
   }
 
   function beginOpeningMonologue() {
-    if (!openingActive) return;
+    if (!openingActive || openingStage !== OPENING_STAGE.BILL) return;
+    openingStage = OPENING_STAGE.MONOLOGUE;
     $('#billModal').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
     document.body.classList.add('opening-monologue');
@@ -282,6 +406,8 @@
     state = { ...initialState };
     openingActive = true;
     openingFinishing = false;
+    openingStage = OPENING_STAGE.NEWS;
+    goalCelebrated = false;
     ring.classList.add('hidden');
     deactivateWorkbenchDecision();
     updateStatus();
@@ -292,19 +418,20 @@
     $('#skipOpening').classList.remove('hidden');
     $('#billModal').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
+    $('#openingTv').className = 'opening-tv hidden';
+    const curtain = $('#openingCurtain');
+    curtain.className = 'opening-curtain';
+    $('#fluorescentFlash').classList.remove('is-flickering');
     document.body.classList.add('opening-active');
     document.body.classList.remove('opening-monologue', 'customer-arriving');
     try { getAudioContext(); } catch (_) { /* Audio is optional. */ }
+    playOpeningAudio('rain', { loop: true, volume: .055 });
+    addOpeningTimer(() => curtain.classList.add('is-revealing'), 40);
     addOpeningTimer(() => {
-      const bill = $('#utilityBill');
-      bill.className = 'utility-bill is-arriving';
-      playOpeningSfx('slide');
-    }, 1000);
-    addOpeningTimer(() => {
-      const bill = $('#utilityBill');
-      bill.className = 'utility-bill is-landed';
-      playOpeningSfx('thud');
-    }, 1900);
+      $('#fluorescentFlash').classList.add('is-flickering');
+      playOpeningAudio('fluorescent', { volume: .08 });
+    }, 1550);
+    addOpeningTimer(startNews, 2400);
   }
 
   function activateWorkbenchDecision() {
@@ -463,6 +590,11 @@
     clearOpeningTimers();
     openingActive = false;
     openingFinishing = false;
+    openingStage = OPENING_STAGE.PLAYING;
+    newsTransitioning = false;
+    goalCelebrated = false;
+    stopOpeningOneShots();
+    stopOpeningAudio('rain');
     revealTimers.forEach(clearTimeout);
     revealTimers = [];
     itemReveal.className = 'item-reveal';
@@ -481,6 +613,9 @@
     $('#skipOpening').classList.add('hidden');
     $('#utilityBill').className = 'utility-bill hidden';
     $('#billModal').classList.add('hidden');
+    $('#openingTv').className = 'opening-tv hidden';
+    $('#openingCurtain').className = 'opening-curtain hidden';
+    $('#fluorescentFlash').classList.remove('is-flickering');
     updateStatus();
     show('title');
   }
@@ -490,9 +625,10 @@
   });
   $('#start').addEventListener('click', beginOpening);
   $('#utilityBill').addEventListener('click', () => {
-    if (!openingActive || !$('#utilityBill').classList.contains('is-landed')) return;
+    if (!openingActive || openingStage !== OPENING_STAGE.BILL || !$('#utilityBill').classList.contains('is-landed')) return;
     $('#billModal').classList.remove('hidden');
   });
+  $('#openingTv').addEventListener('click', advanceNews);
   $('#closeBill').addEventListener('click', beginOpeningMonologue);
   $('#skipOpening').addEventListener('click', () => { if (openingActive) finishOpening(true); });
   document.addEventListener('keydown', (event) => {
