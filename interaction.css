@@ -1,0 +1,99 @@
+/* Restrained choice feedback: warm metal, dark wood, ambient shadow. */
+#choice.active {
+  animation: choice-backdrop-in 560ms ease-out both;
+}
+
+#choice.active .choices {
+  animation: choice-clarify 620ms cubic-bezier(.22,.72,.3,1) both;
+}
+
+@keyframes choice-backdrop-in {
+  from { background-color: rgba(5,4,3,0); }
+  to { background-color: rgba(5,4,3,.95); }
+}
+
+@keyframes choice-clarify {
+  0% { opacity:0; filter:blur(7px) contrast(.92); }
+  35% { opacity:.38; filter:blur(4px) contrast(.96); }
+  100% { opacity:1; filter:blur(0) contrast(1.025); }
+}
+
+.choices > div > button {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  border-color: #75593a;
+  background: #17100b;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0);
+  transform: scale(1);
+  filter: brightness(1);
+  transition:
+    transform 200ms ease-out,
+    border-color 200ms ease-out,
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    filter 200ms ease-out,
+    opacity 200ms ease-out;
+  will-change: transform;
+}
+
+.choices > div > button:hover {
+  z-index: 2;
+  transform: scale(1.03);
+  border-color: #c49a5a;
+  background: #241810;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, .42),
+    0 0 16px rgba(171, 125, 65, .10);
+}
+
+.choices > div > button:active {
+  transform: scale(.98);
+  border-color: #d0a766;
+  transition-duration: 90ms;
+}
+
+.choices > div > button:focus-visible {
+  outline: 1px solid rgba(222, 183, 117, .72);
+  outline-offset: 4px;
+}
+
+/* Keeps the chosen/focused action warm while neighboring actions recede. */
+.choices > div:has(> button:focus) > button:not(:focus) {
+  opacity: .68;
+  filter: brightness(.72) saturate(.8);
+}
+
+.choices > div > button:focus {
+  border-color: #d0a766;
+  background: #261a11;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, .46),
+    inset 0 0 0 1px rgba(208, 167, 102, .18);
+}
+
+.choices > div > button small {
+  transition: color 200ms ease-out, opacity 200ms ease-out;
+}
+
+.choices > div > button:hover small,
+.choices > div > button:focus small {
+  color: #d0b184;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #choice.active,
+  #choice.active .choices {
+    animation-duration:180ms;
+  }
+
+  .choices > div > button,
+  .choices > div > button small {
+    transition-duration: 1ms;
+  }
+
+  .choices > div > button:hover,
+  .choices > div > button:active {
+    transform: none;
+  }
+}

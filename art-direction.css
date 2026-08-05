@@ -1,0 +1,134 @@
+/* High-resolution retro art direction. No nearest-neighbor degradation. */
+#game {
+  isolation:isolate;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Unify the palette without flattening the gold interface accents. */
+#game > .screen {
+  filter:saturate(.88) sepia(.055) contrast(1.035);
+}
+
+/* Explicitly undo the earlier hard pixel filter and retain source resolution. */
+#shop img,
+.inspect img,
+.news img {
+  image-rendering:auto;
+}
+
+.background img {
+  filter:sepia(.72) saturate(.78) contrast(.96) brightness(.43) blur(.35px);
+  transform:translateZ(0) scale(1.04);
+}
+
+.character img,
+.ring img,
+.reveal-ring img,
+.placement-ring img {
+  filter:contrast(1.045) saturate(.9);
+  transform:translateZ(0);
+}
+
+.dialogue,
+.choices,
+.inspect,
+.result-card,
+.settlement-card {
+  filter:contrast(1.025);
+}
+
+/* Signature pass: near-invisible 2–3% film grain. */
+#game::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1000;
+  pointer-events:none;
+  opacity:.026;
+  background:
+    repeating-radial-gradient(circle at 17% 23%,#fff 0 1px,transparent 1px 4px),
+    repeating-radial-gradient(circle at 73% 61%,#000 0 1px,transparent 1px 5px);
+  background-size:7px 9px,11px 8px;
+  mix-blend-mode:soft-light;
+}
+
+/* Subtle ordered dither plus a restrained optical vignette. */
+#game::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1001;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at center,transparent 58%,rgba(3,2,1,.08) 82%,rgba(2,1,1,.20) 100%),
+    repeating-conic-gradient(from 45deg,rgba(224,191,137,.018) 0 25%,rgba(20,13,8,.014) 0 50%) 0 0/4px 4px;
+  mix-blend-mode:multiply;
+}
+
+/* Five restrained light levels instead of a photographic soft falloff. */
+.workstation-tools::before {
+  background:
+    radial-gradient(ellipse 34% 30% at 50% 70%,
+      transparent 0 23%,
+      rgba(9,6,4,.04) 23.5% 36%,
+      rgba(8,5,3,.10) 36.5% 51%,
+      rgba(7,4,3,.20) 51.5% 70%,
+      rgba(5,3,2,.36) 70.5% 100%),
+    linear-gradient(to bottom,rgba(5,3,2,.20),transparent 32%,rgba(5,3,2,.08));
+  box-shadow:inset 0 0 90px rgba(0,0,0,.42);
+}
+
+.appraisal-mat::before {
+  opacity:.72;
+  background:radial-gradient(ellipse,rgba(210,157,91,.15) 0 28%,rgba(166,105,52,.06) 29% 52%,transparent 53%);
+  filter:blur(7px);
+}
+
+/* Short contact shadows: weight without a floating paper-stack look. */
+.desk-tool,
+.storage-panel,
+.appraisal-mat {
+  filter:drop-shadow(2px 6px 7px rgba(0,0,0,.28));
+}
+.ledger,.contract {
+  box-shadow:2px 6px 9px rgba(0,0,0,.24),inset 0 0 11px rgba(0,0,0,.13);
+}
+.telephone,.stamp,.scale {
+  filter:drop-shadow(2px 6px 7px rgba(0,0,0,.30));
+}
+.shop .ring {
+  filter:drop-shadow(2px 6px 7px rgba(0,0,0,.32));
+}
+
+/* Human, imperfect placement. */
+.ledger{transform:rotate(-2deg)}
+.contract{transform:rotate(3deg)}
+.magnifier{transform:rotate(-1deg)}
+.scale{transform:rotate(2deg)}
+.telephone{transform:rotate(1deg)}
+.stamp{transform:rotate(-1.5deg)}
+.storage-panel{transform:rotate(.5deg)}
+.appraisal-mat{transform:rotate(-.2deg)}
+
+/* A restrained second material pass for the desk's long viewing time. */
+.counter-surface {
+  background:
+    linear-gradient(97deg,transparent 5%,rgba(232,174,104,.045) 21%,transparent 36% 62%,rgba(13,7,4,.13) 79%,transparent 94%),
+    repeating-linear-gradient(3deg,transparent 0 10px,rgba(218,155,84,.03) 11px,transparent 13px 23px),
+    repeating-linear-gradient(91deg,rgba(12,7,4,.09) 0 1px,transparent 1px 41px),
+    radial-gradient(ellipse at 49% 2%,#5a3921 0 12%,#382215 54%,#170e09 100%);
+}
+.counter-surface::before {
+  opacity:.44;
+  background:
+    linear-gradient(9deg,transparent 0 21%,rgba(7,4,2,.32) 21.1% 21.35%,transparent 21.5%),
+    linear-gradient(-5deg,transparent 0 66%,rgba(225,163,91,.07) 66.1% 66.35%,transparent 66.5%),
+    radial-gradient(ellipse at 31% 58%,rgba(21,11,6,.22),transparent 19%),
+    radial-gradient(ellipse at 68% 32%,rgba(220,159,88,.035),transparent 23%);
+}
+.counter-edge {
+  box-shadow:0 5px 8px rgba(0,0,0,.42),inset 0 1px rgba(255,218,159,.09);
+}
+
+@media(prefers-reduced-motion:reduce){#game::before{background-position:0 0}}

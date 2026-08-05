@@ -1,0 +1,42 @@
+/* First-person pawnshop workstation framing. All props are replaceable placeholders. */
+.service-window {
+  position:absolute;
+  left:20%; right:20%; top:7%;
+  height:58%;
+  z-index:1;
+  overflow:hidden;
+  background:linear-gradient(to bottom,rgba(9,7,5,.18),rgba(9,6,4,.52));
+  border:14px solid #24170f;
+  border-bottom-width:22px;
+  box-shadow:0 0 0 2px #6b492c, inset 0 0 45px #0009, 0 18px 40px #0008;
+}
+.service-window::before,.service-window::after{content:"";position:absolute;top:0;bottom:0;width:18px;z-index:4;background:linear-gradient(90deg,#140d08,#5a3b23,#1b100a);box-shadow:0 0 12px #000}
+.service-window::before{left:0}.service-window::after{right:0}
+.window-sign{position:absolute;top:0;left:50%;z-index:5;transform:translateX(-50%);padding:7px 24px;background:#17100b;border:1px solid #795939;border-top:0;color:#b69462;font-size:11px;letter-spacing:.22em;white-space:nowrap}
+.window-glass{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(112deg,transparent 18%,rgba(230,207,162,.035) 34%,transparent 47%);border:1px solid rgba(210,173,112,.08)}
+.window-ledge{position:absolute;left:-2%;right:-2%;bottom:0;height:24px;z-index:5;background:linear-gradient(#765033,#382317 55%,#160d08);box-shadow:0 -4px 14px #0008}
+
+.service-window .character{left:57%;bottom:-11%;width:min(45vw,540px);height:108%;z-index:2}
+
+.pawn-counter{height:38%;z-index:3}
+.counter-surface{background:linear-gradient(105deg,transparent 12%,rgba(222,167,101,.045) 34%,transparent 48%),repeating-linear-gradient(7deg,rgba(224,173,108,.025) 0 2px,transparent 2px 17px),linear-gradient(to bottom,#51351f 0%,#352114 50%,#160d09 100%)}
+
+.workstation-tools{position:absolute;inset:0;z-index:4;pointer-events:none;color:#ad916c;font-size:11px;letter-spacing:.08em;text-shadow:0 1px 2px #000}
+.desk-tool,.appraisal-mat,.storage-panel,.drawer-front{position:absolute;filter:drop-shadow(0 7px 8px #0008)}
+.appraisal-mat{left:34%;bottom:16%;width:32%;height:17%;border:1px solid #756044;background:linear-gradient(145deg,#24211b,#13110e);box-shadow:inset 0 0 0 5px #17130f,inset 0 0 0 6px #493c2d}
+.appraisal-mat>span{position:absolute;left:50%;top:10px;transform:translateX(-50%);color:#716551;font-size:9px;letter-spacing:.25em}.measure-line{position:absolute;left:12%;right:12%;bottom:14%;height:5px;border-inline:1px solid #6b5b45;background:repeating-linear-gradient(90deg,#584a38 0 1px,transparent 1px 16px)}
+
+.ledger{left:4%;bottom:15%;width:18%;height:16%;padding:16px 20px;background:linear-gradient(135deg,#24160f,#4b2d1b);border:2px solid #795033;transform:rotate(-3deg)}.ledger::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:4px;background:#15100c}.ledger i{display:block;margin-top:18px;border-top:1px solid #92734e;box-shadow:0 7px #92734e55,0 14px #92734e44}
+.telephone{left:5%;top:39%;width:14%;height:10%;border-radius:45% 45% 18% 18%;background:#171513;border:1px solid #4e4640}.telephone i{position:absolute;left:10%;right:10%;top:-16px;height:24px;border-radius:30px;background:#24211e;border:2px solid #0c0b0a;transform:rotate(-4deg)}.telephone span{position:absolute;bottom:8px;left:50%;transform:translateX(-50%)}
+.stamp{left:24%;bottom:25%;width:46px;height:55px}.stamp i{display:block;margin:auto;width:24px;height:34px;border-radius:12px 12px 3px 3px;background:#342116;border:1px solid #765135}.stamp::after{content:"";position:absolute;bottom:0;left:2px;right:2px;height:10px;background:#17110d;border:1px solid #69513a}.stamp span{position:absolute;top:-15px}
+.magnifier{left:26%;bottom:11%;width:85px;height:75px;transform:rotate(18deg)}.magnifier i{display:block;width:45px;height:45px;border:5px solid #76634a;border-radius:50%;background:#797d7522}.magnifier::after{content:"";position:absolute;width:48px;height:8px;left:37px;top:43px;background:#3e2a1b;border:1px solid #7d6040;border-radius:8px}.magnifier span{position:absolute;top:-14px}
+.contract{right:20%;bottom:13%;width:13%;height:17%;padding:12px;background:#b6a783;color:#443a2d;transform:rotate(2deg);text-shadow:none}.contract i{display:block;margin-top:13px;border-top:1px solid #665b49}.pen{right:18%;bottom:12%;width:8px;height:130px;background:linear-gradient(90deg,#211711,#8a6641,#211711);transform:rotate(55deg);transform-origin:bottom}.pen i{position:absolute;top:-12px;border:4px solid transparent;border-bottom:10px solid #8c785b}
+.scale{right:4%;bottom:13%;width:12%;height:15%;border-bottom:12px solid #27221b}.scale-beam{position:absolute;left:8%;right:8%;top:25%;height:5px;background:#75644d}.scale::before{content:"";position:absolute;left:49%;top:8%;bottom:0;width:5px;background:#685842}.scale i{position:absolute;top:31%;width:42%;height:33%;border:2px solid #71634f;border-radius:0 0 50% 50%}.scale i:nth-of-type(1){left:0}.scale i:nth-of-type(2){right:0}.scale small{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.storage-panel{right:2.5%;top:10%;width:15%;min-height:24%;padding:9px;background:#1b120c;border:2px solid #5a3a24;box-shadow:inset 0 0 18px #000}.storage-panel header{padding:5px;border-bottom:1px solid #5b432f;color:#b18e61}.storage-slot{display:inline-grid;place-items:center;width:28%;aspect-ratio:1;margin:8px 1%;border:1px solid #59452f;background:#0e0b08;color:#75634d}.storage-slot.active{border-color:#a27b49;color:#c7a66f}.storage-slot small{display:none}
+.drawer-front{left:1.5%;right:1.5%;bottom:0;height:8%;background:linear-gradient(#2b1a10,#160d08);border-top:3px solid #5b3822}.drawer-front span{display:inline-block;width:29%;height:65%;margin:1% 2%;border:1px solid #4e301d;box-shadow:inset 0 5px 12px #0008}.drawer-front span::after{content:"";display:block;width:32px;height:7px;margin:10px auto;border:1px solid #715039;border-radius:8px}
+
+.shop .ring{left:50%;right:auto;bottom:23%;width:145px;height:145px;transform:translateX(-50%);z-index:5}.shop .ring:hover{transform:translateX(-50%) scale(1.04)}
+.shop .dialogue{left:15%;right:15%;bottom:1.8%;min-height:128px;z-index:7;padding-top:1.1rem;padding-bottom:1rem}
+
+@media(max-width:900px){.service-window{left:12%;right:12%}.storage-panel{display:none}.scale{right:2%}.ledger{left:2%;width:21%}.appraisal-mat{left:29%;width:42%}.contract{right:12%;width:16%}.shop .dialogue{left:8%;right:8%}}
+@media(max-width:650px){.service-window{left:5%;right:5%;height:55%}.service-window .character{width:86vw;height:103%}.pawn-counter{height:35%}.telephone,.stamp,.scale,.contract{display:none}.ledger{width:26%;bottom:14%}.appraisal-mat{left:24%;width:52%;bottom:17%}.shop .ring{bottom:24%;width:110px;height:110px}.shop .dialogue{left:4%;right:4%;min-height:120px}}

@@ -1,0 +1,16 @@
+{
+  "id": "case01",
+  "title": "문 앞에 놓인 반지",
+  "day": 1,
+  "customer": {"name": "김혜진", "role": "실종 소녀의 어머니"},
+  "item": {
+    "name": "닳아버린 은반지",
+    "appraisalValue": 80000,
+    "loanAmount": 35000,
+    "collateralValue": 80000,
+    "status": "unpledged",
+    "inscription": "우리 민서에게 — 엄마가"
+  },
+  "dailyCollateralQuota": 200000,
+  "note": "file:// 실행 호환성을 위해 실제 대사는 game.js에 내장되어 있습니다."
+}

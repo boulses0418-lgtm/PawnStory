@@ -1,0 +1,74 @@
+/* Player viewpoint: seated behind the pawnbroker's counter. */
+.pawn-counter {
+  position: absolute;
+  left: -3%; right: -3%; bottom: 0;
+  height: 28%;
+  z-index: 3;
+  pointer-events: none;
+  perspective: 900px;
+  filter: drop-shadow(0 -14px 24px rgba(0, 0, 0, .42));
+}
+
+.counter-edge {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 18px;
+  z-index: 2;
+  background: linear-gradient(to bottom, #755132, #3a2516 58%, #160d08);
+  border-top: 1px solid rgba(199, 151, 91, .38);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, .55);
+}
+
+.counter-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(105deg, transparent 12%, rgba(222, 167, 101, .045) 34%, transparent 48%),
+    repeating-linear-gradient(7deg, rgba(224, 173, 108, .025) 0 2px, transparent 2px 17px),
+    linear-gradient(to bottom, #51351f 0%, #352114 42%, #1c110b 100%);
+  clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%);
+  border-top: 1px solid rgba(190, 139, 82, .28);
+}
+
+.counter-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, transparent 0 28%, rgba(8, 5, 3, .24) 82%),
+    linear-gradient(to right, rgba(6, 4, 3, .35), transparent 18% 82%, rgba(6, 4, 3, .35));
+}
+
+/* Reserved anchors for future ring, watch, contract, money and letter props. */
+.counter-zone { position:absolute; top:12%; bottom:8%; width:28%; }
+.zone-left { left:5%; }
+.zone-center { left:36%; }
+.zone-right { right:5%; }
+
+/* Customer is behind the counter; the counter masks the lower body. */
+.shop .character {
+  left: 57%;
+  bottom: 17%;
+  width: min(57vw, 630px);
+  height: 81%;
+  z-index: 1;
+}
+
+/* Current item rests on the right-hand appraisal area. */
+.shop .ring {
+  top: auto;
+  right: 13%;
+  bottom: 16%;
+  width: 145px;
+  height: 145px;
+  z-index: 5;
+}
+
+.shop .dialogue { bottom: 3.5%; z-index: 6; }
+
+@media (max-width:650px) {
+  .pawn-counter { height:25%; }
+  .shop .character { left:57%; bottom:15%; width:98vw; height:79%; }
+  .shop .ring { right:6%; bottom:16%; width:112px; height:112px; }
+}

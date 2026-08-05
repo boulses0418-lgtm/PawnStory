@@ -1,0 +1,94 @@
+/* Material, lighting and contact pass for the first-person workbench. */
+#shop img,
+.inspect img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* A single quiet ceiling lamp: the appraisal area remains the visual peak. */
+.workstation-tools::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 35% 34% at 50% 72%, transparent 0 25%, rgba(7,5,3,.10) 52%, rgba(5,3,2,.42) 100%),
+    linear-gradient(to bottom, rgba(5,3,2,.12), transparent 35%, rgba(5,3,2,.08));
+  box-shadow:inset 0 0 110px rgba(0,0,0,.58);
+}
+
+.appraisal-mat::before {
+  content:"";
+  position:absolute;
+  inset:-45% -28%;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse,rgba(214,164,98,.14),rgba(170,112,57,.045) 42%,transparent 70%);
+  filter:blur(10px);
+}
+
+/* Stronger wood grain with old scratches and uneven absorbed stain. */
+.counter-surface {
+  background:
+    linear-gradient(94deg,transparent 8%,rgba(235,180,108,.055) 26%,transparent 38% 67%,rgba(15,8,4,.15) 82%,transparent),
+    repeating-linear-gradient(4deg,transparent 0 9px,rgba(225,165,91,.035) 10px,transparent 12px 21px),
+    repeating-linear-gradient(92deg,rgba(17,9,5,.10) 0 1px,transparent 1px 37px),
+    radial-gradient(ellipse at 50% 0,#5b3a21,#372114 55%,#170e09 100%);
+}
+
+.counter-surface::before {
+  content:"";
+  position:absolute;
+  inset:7% 3% 4%;
+  opacity:.5;
+  background:
+    linear-gradient(12deg,transparent 0 24%,rgba(9,5,3,.3) 24.2% 24.5%,transparent 24.7%),
+    linear-gradient(-7deg,transparent 0 68%,rgba(221,157,85,.08) 68.2% 68.4%,transparent 68.6%);
+  mix-blend-mode:soft-light;
+}
+
+/* Worn lip: irregular pale rub marks instead of a clean CSS strip. */
+.counter-edge {
+  background:
+    linear-gradient(90deg,transparent 3%,rgba(222,168,103,.18) 8%,transparent 14% 32%,rgba(222,168,103,.10) 38%,transparent 46% 75%,rgba(225,166,99,.16) 82%,transparent 92%),
+    linear-gradient(to bottom,#7a5434,#3b2516 58%,#160d08);
+  border-top-color:rgba(222,177,113,.38);
+  box-shadow:0 5px 15px rgba(0,0,0,.64),inset 0 1px rgba(255,218,159,.10);
+}
+.counter-edge::after{content:"";position:absolute;inset:1px 2%;border-top:1px dashed rgba(35,19,10,.35);opacity:.7}
+
+/* Deep window recess and inner vignette bind the customer to the architecture. */
+.window-glass {
+  background:
+    radial-gradient(ellipse at 52% 48%,transparent 24%,rgba(4,3,2,.12) 66%,rgba(2,1,1,.58) 100%),
+    linear-gradient(112deg,transparent 18%,rgba(230,207,162,.035) 34%,transparent 47%);
+  box-shadow:inset 0 0 70px 18px rgba(0,0,0,.62);
+}
+.service-window{box-shadow:0 0 0 2px #6b492c,inset 0 0 65px #000,0 20px 45px #000b}
+
+/* Every object sits at a slightly different hand-placed angle. */
+.ledger{transform:rotate(-2.6deg)}
+.telephone{transform:rotate(1.2deg)}
+.stamp{transform:rotate(-1.1deg)}
+.magnifier{transform:rotate(2.8deg)}
+.contract{transform:rotate(1.7deg)}
+.pen{transform:rotate(57deg)}
+.scale{transform:rotate(-.8deg)}
+.storage-panel{transform:rotate(.35deg)}
+.appraisal-mat{transform:rotate(-.25deg)}
+
+/* Contact shadows keep props and UI attached to their surfaces. */
+.desk-tool,.storage-panel,.appraisal-mat {
+  filter:drop-shadow(2px 8px 6px rgba(0,0,0,.62));
+}
+.ledger,.contract{box-shadow:2px 8px 12px rgba(0,0,0,.48),inset 0 0 14px rgba(0,0,0,.18)}
+.telephone,.stamp,.scale{filter:drop-shadow(3px 9px 7px rgba(0,0,0,.68))}
+.shop .ring{filter:drop-shadow(2px 7px 6px rgba(0,0,0,.72))}
+
+.dialogue,.choices,.inspect,.result-card,.settlement-card,.newspaper {
+  box-shadow:0 16px 40px rgba(0,0,0,.56),0 3px 10px rgba(0,0,0,.38);
+}
+.dialogue{border-color:#62492f;background:linear-gradient(135deg,rgba(20,13,9,.96),rgba(9,6,4,.94))}
+
+@media(prefers-reduced-motion:reduce){.desk-tool,.storage-panel,.appraisal-mat{transition:none}}

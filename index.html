@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>전당포 이야기</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="framing.css"><link rel="stylesheet" href="loop.css"><link rel="stylesheet" href="interaction.css"><link rel="stylesheet" href="item-reveal.css"><link rel="stylesheet" href="counter.css"><link rel="stylesheet" href="workstation.css"><link rel="stylesheet" href="materiality.css"><link rel="stylesheet" href="art-direction.css"><link rel="stylesheet" href="ambient.css"><link rel="stylesheet" href="economy.css"><link rel="stylesheet" href="appraisal-document.css"><link rel="stylesheet" href="workbench-actions.css">
+</head>
+<body><main id="game" aria-live="polite">
+  <section id="title" class="screen active title"><div><small>A PAWN SHOP STORY</small><h1>전당포 이야기</h1><p>물건에는 값이 있고, 사연에는 대가가 있다.</p><button id="start">새 게임</button></div></section>
+  <section id="shop" class="screen shop">
+    <div class="background asset" data-label="어두운 전당포 배경"><img src="assets/backgrounds/shop.png" alt="어두운 전당포"></div><div class="lamp-breath" aria-hidden="true"></div><div class="lightning-wash" aria-hidden="true"></div>
+    <header><b>DAY 1</b><div id="status"><span>보유 현금 <strong id="cashStatus">₩120,000</strong></span><span>담보 확보 <strong id="collateralStatus">₩0 / ₩200,000</strong></span><span>신뢰 <strong id="trustStatus">50</strong></span></div><span>비 오는 저녁 · 8:47</span></header>
+    <div class="service-window"><div class="window-sign">PAWN · APPRAISAL</div><div class="rain-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="window-glass"></div><div id="character" class="character asset" data-label="중년 여성 캐릭터"><img src="assets/characters/mother/idle.png" alt="손님"></div><div class="window-ledge"></div></div>
+    <div id="counter" class="pawn-counter" aria-hidden="true"><div class="counter-edge"></div><div class="counter-surface"><span class="counter-zone zone-left"></span><span class="counter-zone zone-center"></span><span class="counter-zone zone-right"></span></div></div>
+    <div class="dust-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="workstation-tools">
+      <div class="desk-tool ledger"><span>감정 장부</span><i></i></div>
+      <button id="actionPhone" class="desk-tool telephone work-action" aria-label="전화기로 경찰에 신고한다"><i></i><span>경찰 전화</span></button>
+      <div class="desk-tool stamp"><i></i><span>확인</span></div>
+      <div class="desk-tool magnifier"><i></i><span>확대경</span></div>
+      <div class="appraisal-mat"><span>APPRAISAL AREA</span><i class="measure-line"></i></div>
+      <button id="actionContract" class="desk-tool contract work-action" aria-label="담보 계약서로 대출을 승인한다"><span>담보 계약서</span><b>은 반지</b><small>지급 ₩35,000</small><i></i><i></i><i></i></button>
+      <div class="desk-tool pen"><i></i></div>
+      <div class="desk-tool scale"><span class="scale-beam"></span><i></i><i></i><small>정밀 저울</small></div>
+      <div class="storage-panel"><header>보관함</header><div class="storage-slot active">01<small>현재 물건</small></div><div class="storage-slot">02</div><div class="storage-slot">03</div></div><div class="desk-appraisal-note"><small>감정 기록 01</small><b>은 반지</b><span>감정가 ₩80,000</span><span>예상 지급액 ₩35,000</span><em>손님 진술</em><q>문 앞에서 발견했습니다.</q></div><div id="workPrompt" class="work-prompt">계약서 작성 · 전화 신고 · 반지를 손님 쪽으로 밀어 반환</div>
+      <div class="drawer-front"><span></span><span></span><span></span></div>
+    </div>
+    <button id="ring" class="ring asset hidden" data-label="낡은 반지" aria-label="반지 조사"><img src="assets/items/ring/front.png" alt="낡은 반지"></button>
+    <div id="itemReveal" class="item-reveal" aria-hidden="true"><div class="reveal-dim"></div><div id="placementRing" class="placement-ring asset" data-label="책상에 놓이는 반지"><img src="assets/items/ring/front.png" alt="손님이 내려놓는 낡은 반지"></div><div id="revealRing" class="reveal-ring asset" data-label="오늘의 핵심 물건"><img src="assets/items/ring/front.png" alt="오늘의 핵심 물건인 낡은 반지"><span class="ring-sheen"></span></div></div>
+    <div id="dialogueBox" class="dialogue"><b id="speaker"></b><p id="text"></p><i id="next">▼</i></div>
+  </section>
+  <section id="inspect" class="screen overlay"><article class="inspect"><button id="close" class="x">×</button><div class="big-ring asset" data-label="반지 확대"><img src="assets/items/ring/front.png" alt="확대한 반지"></div><div><small>ITEM 01</small><h2>닳아버린 은반지</h2><p>안쪽에 작은 글씨가 새겨져 있다.</p><blockquote>“우리 민서에게 — 엄마가”</blockquote><p class="clue">감정가 약 8만 원. 실종 전단과 이름이 같다.</p><button id="askItem" class="sub-action">더 물어보기</button></div></article></section>
+  <section id="choice" class="screen overlay"><article class="choices appraisal-sheet"><small>최종 감정</small><header class="appraisal-heading"><div><span>접수 물품 01</span><h2>은 반지</h2></div><b>DAY 1 · 20:47</b></header><div class="valuation-summary"><span>감정가<strong>₩80,000</strong></span><span>대출 지급액<strong>₩35,000</strong></span><span>확보 담보가치<strong>₩80,000</strong></span></div><section class="case-testimony"><b>손님 진술</b><blockquote>“이 반지는 오늘 제 문 앞에 놓여 있었어요.”</blockquote><p id="choiceHint">감정가의 일부를 빌려주고 반지를 담보로 보관합니다.</p></section><button id="inspectFromChoice" class="sub-action">물품 조사 기록 다시 보기</button><div class="decision-divider"><span>처리 판단</span></div><div class="decision-actions"><button data-choice="trade">담보 대출 승인<small>₩35,000 지급 · 담보가치 ₩80,000 확보</small></button><button data-choice="refuse">접수 거절<small>현금·담보 변화 없음</small></button><button data-choice="report">경찰 신고<small>물품을 사건 단서로 전달</small></button></div></article></section>
+  <section id="result" class="screen overlay"><article class="result-card"><small>업무 처리 결과</small><h2 id="resultTitle"></h2><p id="resultText"></p><dl><div><dt>보유 현금</dt><dd id="moneyChange"></dd></div><div><dt>확보 담보가치</dt><dd id="collateralChange"></dd></div><div><dt>신뢰도</dt><dd id="trustChange"></dd></div><div><dt>물건 상태</dt><dd id="itemResult"></dd></div></dl><button id="resultNext">결과를 확인한다</button></article></section>
+  <section id="news" class="screen news"><article><header><span>석간</span><h2>도시일보</h2><time>1998년 11월 7일</time></header><h1 id="headline"></h1><p id="article"></p><div class="photo">PHOTO UNAVAILABLE</div><button id="fold">신문을 접는다</button></article></section>
+  <section id="settlement" class="screen overlay"><article class="settlement-card"><small>영업 정산</small><h2>DAY 1</h2><div class="receipt"><p><span>시작 현금</span><b>₩120,000</b></p><p><span>지급한 대출금</span><b id="settleMoney"></b></p><p><span>마감 현금</span><b id="finalMoney"></b></p><p><span>오늘 확보한 담보가치</span><b id="settleCollateral"></b></p><p><span>할당량 달성 여부</span><b id="quotaResult"></b></p><p><span>보관 중인 물건</span><b id="finalItem"></b></p><p><span>최종 신뢰도</span><b id="finalTrust"></b></p></div><p id="settleNote"></p><button id="closeDay">하루를 마친다</button></article></section>
+  <section id="end" class="screen end"><p>당신의 선택은 기록되었습니다.</p><h2>DAY 1 END</h2><button id="restart">처음으로</button></section>
+</main><script src="game.js"></script><script src="ambient.js"></script></body></html>

@@ -1,0 +1,59 @@
+#status { color: #d6b57d; }
+
+/* Large-format choice screen typography (1440p/4K friendly). */
+.choices {
+  width: min(1200px, 90%);
+}
+
+.choices > small {
+  display: block;
+  font-size: 25px;
+  line-height: 1.35;
+}
+
+.choices > h2 {
+  margin: 24px 0 18px;
+  font-size: 70px;
+  line-height: 1.15;
+}
+
+.choices > p,
+#choiceHint {
+  margin: 0 0 24px;
+  font-size: 30px;
+  line-height: 1.5;
+}
+
+.choices > .sub-action {
+  min-height: 64px;
+  padding: 14px 28px;
+  font-size: 24px;
+}
+
+.choices > div {
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.choices > div > button {
+  min-height: 150px;
+  padding: 28px 24px;
+  font-size: 35px;
+  line-height: 1.2;
+}
+
+.choices > div > button small {
+  margin-top: 8px;
+  font-size: 23px;
+  line-height: 1.35;
+}
+
+@media (max-width: 900px) {
+  .choices > h2 { font-size: clamp(40px, 8vw, 70px); }
+  .choices > p, #choiceHint { font-size: clamp(21px, 4vw, 30px); }
+  .choices > div > button { min-height: 112px; font-size: 30px; }
+  .choices > div > button small { font-size: 21px; }
+}
+.sub-action,.result-card button,.settlement-card button{padding:.8rem 1.4rem;border:1px solid #80613d;background:#21160e;color:#eadfc9}
+.choices>p{color:#9d8b74}.choices button{display:flex;flex-direction:column;gap:.4rem;align-items:center;font-size:1.3em}.choices button small{font-size:.884rem;color:#aa9374;letter-spacing:.08em}.choices>div{grid-template-columns:repeat(3,1fr)}
+.result-card,.settlement-card{width:min(650px,90%);padding:2.5rem;background:linear-gradient(145deg,#1c130d,#0f0a07);border:1px solid #80613d;box-shadow:0 15px 60px #000;text-align:center}.result-card>small,.settlement-card>small{color:#bc9050;letter-spacing:.25em}.result-card dl{margin:2rem 0;border-block:1px solid #4d3825}.result-card dl div{display:flex;justify-content:space-between;padding:.8rem;border-bottom:1px solid #2d2118}.result-card dl div:last-child{border:0}.result-card dt{color:#a89780}.result-card dd{margin:0;color:#d6b57d}.receipt{margin:1.5rem 0;padding:1rem 1.5rem;background:#d1c09b;color:#282119;transform:rotate(-.3deg);box-shadow:inset 0 0 35px #74695155}.receipt p{display:flex;justify-content:space-between;border-bottom:1px dashed #6e6452;padding:.7rem;margin:0}.receipt p:nth-child(3){font-size:1.15rem;border-bottom:3px double}.settlement-card>p{color:#aa9982;min-height:1.5em}@media(max-width:650px){.choices>div{grid-template-columns:1fr}.result-card,.settlement-card{padding:1.5rem}.shop>header{font-size:.62rem}}

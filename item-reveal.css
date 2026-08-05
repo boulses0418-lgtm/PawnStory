@@ -1,0 +1,167 @@
+/* Quiet, appraisal-like signature reveal for the day's key object. */
+.item-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  pointer-events: none;
+}
+
+.item-reveal.is-active { display: block; }
+
+body.item-cinematic-lock #game { pointer-events: none; }
+
+.character.is-presenting img {
+  animation: npc-present 700ms ease-in-out both;
+}
+
+.placement-ring {
+  --start-x: 0px;
+  --start-y: 0px;
+  --curve-x: 0px;
+  --curve-y: 0px;
+  --desk-x: 0px;
+  --desk-y: 0px;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: clamp(120px, 9vw, 155px);
+  aspect-ratio: 1;
+  z-index: 2;
+  opacity: 0;
+  transform: translate(calc(-50% + var(--start-x)), calc(-50% + var(--start-y))) scale(.8) rotate(-3deg);
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.46));
+  will-change: transform, opacity;
+}
+
+.placement-ring img { width:100%; height:100%; object-fit:contain; }
+.item-reveal.is-placing .placement-ring { animation:item-place 1250ms cubic-bezier(.22,1,.36,1) forwards; }
+.item-reveal.is-landing .placement-ring { opacity:1; animation:item-land 350ms ease-out forwards; }
+.item-reveal.is-on-desk .placement-ring { opacity:1; transform:translate(calc(-50% + var(--desk-x)),calc(-50% + var(--desk-y))) scale(.97) rotate(0); }
+
+@keyframes npc-present {
+  0%,100% { transform:translateY(0) scale(1); }
+  52% { transform:translateY(2px) scale(.995); }
+}
+
+@keyframes item-place {
+  0% { opacity:0; transform:translate(calc(-50% + var(--start-x)),calc(-50% + var(--start-y))) scale(.8) rotate(-3deg); }
+  58% { opacity:1; transform:translate(calc(-50% + var(--curve-x)),calc(-50% + var(--curve-y))) scale(.9) rotate(1deg); }
+  100% { opacity:1; transform:translate(calc(-50% + var(--desk-x)),calc(-50% + var(--desk-y) - 2px)) scale(.95) rotate(0); }
+}
+
+@keyframes item-land {
+  0% { transform:translate(calc(-50% + var(--desk-x)),calc(-50% + var(--desk-y) - 2px)) scale(.95) rotate(1deg); }
+  100% { transform:translate(calc(-50% + var(--desk-x)),calc(-50% + var(--desk-y))) scale(.97) rotate(0); }
+}
+
+.reveal-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 3, 2, 0);
+  transition: background-color 300ms ease-out;
+}
+
+.item-reveal.is-dimmed .reveal-dim {
+  background: rgba(4, 3, 2, .14);
+}
+
+.reveal-ring {
+  --move-x: 0px;
+  --move-y: 0px;
+  --slot-scale: .35;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(260px, 21vw, 380px);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.85) rotate(-5deg);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .52));
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.reveal-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.item-reveal.is-entering .reveal-ring {
+  animation: item-enter 420ms ease-out forwards;
+}
+
+.item-reveal.is-focusing .reveal-ring {
+  opacity: 1;
+  animation: item-focus 800ms cubic-bezier(.22,1,.36,1) forwards;
+}
+
+.item-reveal.is-appraising .reveal-ring {
+  opacity: 1;
+  animation: item-appraise 1000ms ease-in-out both;
+}
+
+.item-reveal.is-moving .reveal-ring {
+  opacity: 1;
+  animation: item-to-slot 500ms ease-in-out forwards;
+}
+
+.ring-sheen {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: -45%;
+  width: 24%;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 238, 190, .24), transparent);
+  transform: skewX(-14deg);
+  filter: blur(2px);
+}
+
+.item-reveal.is-appraising .ring-sheen {
+  animation: ring-sheen 850ms 100ms ease-in-out once;
+}
+
+@keyframes item-enter {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.85) rotate(-3deg); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+}
+
+@keyframes item-focus {
+  0% { opacity:.94; transform:translate(calc(-50% + var(--desk-x)),calc(-50% + var(--desk-y))) scale(var(--desk-scale, .38)) rotate(0); }
+  55% { opacity:1; transform:translate(-50%,-50%) scale(.82) rotate(-2deg); }
+  100% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
+}
+
+@keyframes item-appraise {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  50% { transform: translate(-50%, -50%) scale(1) rotate(3deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+}
+
+@keyframes ring-sheen {
+  0% { left: -45%; opacity: 0; }
+  18% { opacity: .72; }
+  78% { opacity: .48; }
+  100% { left: 120%; opacity: 0; }
+}
+
+@keyframes item-to-slot {
+  from { transform: translate(-50%, -50%) scale(1) rotate(0); }
+  to { transform: translate(calc(-50% + var(--move-x)), calc(-50% + var(--move-y))) scale(var(--slot-scale)) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-reveal.is-entering .reveal-ring,
+  .item-reveal.is-appraising .reveal-ring,
+  .item-reveal.is-moving .reveal-ring,
+  .item-reveal.is-appraising .ring-sheen { animation-duration: 1ms; }
+  .character.is-presenting img { animation:quiet-fade 180ms linear both; }
+  .item-reveal.is-placing .placement-ring,
+  .item-reveal.is-landing .placement-ring { animation:quiet-fade 180ms linear forwards; }
+  .item-reveal.is-focusing .reveal-ring { animation:quiet-fade 180ms linear forwards; }
+}
+
+@keyframes quiet-fade { from { opacity:0; } to { opacity:1; } }

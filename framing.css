@@ -1,0 +1,81 @@
+/* Full-screen visual-novel framing. Layout only; game behavior is unchanged. */
+.shop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090705;
+}
+
+/* Override the shared .asset position so the backdrop fills the whole stage. */
+.shop .background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  overflow: hidden;
+  border: 0;
+}
+
+.shop .background img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.04);
+}
+
+.shop .background.fallback {
+  background: radial-gradient(circle at 56% 42%, #493522 0, #25180f 42%, #090604 100%);
+}
+
+.shop > header {
+  z-index: 4;
+  padding: 1.5rem 5.5%;
+  background: linear-gradient(to bottom, rgba(5, 3, 2, .78), transparent);
+  text-shadow: 0 2px 8px #000;
+  pointer-events: none;
+}
+
+.character {
+  left: 57%;
+  bottom: -2%;
+  width: min(62vw, 675px);
+  height: 91%;
+  z-index: 1;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .55));
+}
+
+.ring {
+  top: 15%;
+  right: 6%;
+  bottom: auto;
+  width: 160px;
+  height: 160px;
+  z-index: 5;
+  filter: drop-shadow(0 5px 18px #000);
+}
+
+.dialogue {
+  left: 11%;
+  right: 11%;
+  bottom: 4.5%;
+  width: auto;
+  z-index: 6;
+  background: linear-gradient(135deg, rgba(20, 13, 9, .94), rgba(10, 7, 5, .9));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+@media (max-width: 650px) {
+  .shop > header { padding-inline: 5%; }
+  .character { left: 57%; width: 105vw; height: 86%; }
+  .ring { top: 13%; right: 4%; width: 125px; height: 125px; }
+  .dialogue { left: 5%; right: 5%; bottom: 3%; }
+}
