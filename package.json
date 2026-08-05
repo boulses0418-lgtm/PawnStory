@@ -2,7 +2,7 @@
   "name": "pawn-story-prologue",
   "version": "1.0.0",
   "private": true,
-  "description": "전당포 이야기 웹 프롤로그·튜토리얼",
+  "description": "불완전한 정보로 판단하는 전당포 이야기 첫 번째 사건",
   "scripts": {
     "start": "node server.js"
   }

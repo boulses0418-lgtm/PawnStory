@@ -56,7 +56,7 @@
 }
 
 /* Current item rests on the right-hand appraisal area. */
-.shop .ring {
+.shop .necklace {
   top: auto;
   right: 13%;
   bottom: 16%;
@@ -70,5 +70,5 @@
 @media (max-width:650px) {
   .pawn-counter { height:25%; }
   .shop .character { left:57%; bottom:15%; width:98vw; height:79%; }
-  .shop .ring { right:6%; bottom:16%; width:112px; height:112px; }
+  .shop .necklace { right:6%; bottom:16%; width:150px; height:112px; }
 }

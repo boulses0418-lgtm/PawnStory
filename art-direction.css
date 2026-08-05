@@ -23,9 +23,9 @@
 }
 
 .character img,
-.ring img,
-.reveal-ring img,
-.placement-ring img {
+.necklace img,
+.reveal-item img,
+.placement-item img {
   filter:contrast(1.045) saturate(.9);
   transform:translateZ(0);
 }
@@ -97,7 +97,7 @@
 .telephone,.stamp,.scale {
   filter:drop-shadow(2px 6px 7px rgba(0,0,0,.30));
 }
-.shop .ring {
+.shop .necklace {
   filter:drop-shadow(2px 6px 7px rgba(0,0,0,.32));
 }
 

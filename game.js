@@ -7,12 +7,12 @@
   const speakerEl = $('#speaker');
   const mark = $('#next');
   const character = $('#character img');
-  const ring = $('#ring');
+  const itemObject = $('#itemObject');
   const itemReveal = $('#itemReveal');
-  const revealRing = $('#revealRing');
-  const placementRing = $('#placementRing');
+  const revealItemObject = $('#revealItemObject');
+  const placementItem = $('#placementItem');
 
-  const initialState = { money: 120000, collateral: 0, collateralQuota: 1000000, loanPaid: 0, trust: 50, asked: false, choice: null, item: '미처리', pledgeStatus: 'none' };
+  const initialState = { money: 120000, itemValue: 0, valueTarget: 1000000, purchasePaid: 0, trust: 50, asked: false, choice: null, item: '미처리', transactionStatus: 'none' };
   let state = { ...initialState };
   let lines = [];
   let lineIndex = 0;
@@ -25,9 +25,9 @@
   let inputLocked = false;
   let revealRunning = false;
   let decisionActive = false;
-  let ringDragStart = 0;
-  let ringDragDelta = 0;
-  let suppressRingClick = false;
+  let itemDragStart = 0;
+  let itemDragDelta = 0;
+  let suppressItemClick = false;
   let openingActive = false;
   let openingFinishing = false;
   let openingTimers = [];
@@ -51,23 +51,23 @@
   let tutorialAwaitingPractice = false;
 
   const inspectionEntries = [
-    { label: '상태', text: '생활 흠집과 잔기스가 여러 곳에 남아 있다.', stage: 1 },
-    { label: '내부 각인', text: '‘민서’', stage: 2, emphasis: true },
-    { label: '재질', text: '금 함량은 낮은 편이다.', stage: 2 },
-    { label: '추가 메모', text: '• 오래 사용된 흔적이 있다.', stage: 2, summary: true }
+    { label: '외형', text: '전체 길이가 짧고 체인이 가늘다. 작은 원형 펜던트가 달려 있다.', stage: 1 },
+    { label: '각인', text: '잠금장치 안쪽에 ‘18K’ 각인이 있다.', stage: 2, emphasis: true },
+    { label: '상태', text: '체인과 잠금장치에 잔기스가 남아 있다.', stage: 2 },
+    { label: '추가 메모', text: '• 끊어지거나 수리된 흔적은 확인되지 않는다.', stage: 2, summary: true }
   ];
-  const appraisalValue = '80,000원';
+  const appraisalValue = '120,000원';
   const decisionTutorialSteps = [
     {
-      className: 'tutorial-collateral',
+      className: 'tutorial-purchase',
       target: '#actionLedger',
       screen: 'shop',
-      title: '담보 받기',
-      text: '거래를 진행하려면 장부에 기록해야 합니다.'
+      title: '매입하기',
+      text: '목걸이를 매입하려면 장부에 거래를 기록해야 합니다.'
     },
     {
       className: 'tutorial-refusal',
-      target: '#ring',
+      target: '#itemObject',
       screen: 'shop',
       title: '거래 거절',
       text: '거래를 원하지 않는다면 물건을 손님에게 돌려보낼 수 있습니다.'
@@ -81,12 +81,17 @@
     }
   ];
 
-  const OPENING_STAGE = Object.freeze({ DAY_CARD: 'DAY_CARD', NEWS: 'NEWS', SHOP_REVEAL: 'SHOP_REVEAL', CUSTOMER_ENTER: 'CUSTOMER_ENTER', PLAYING: 'PLAYING', DEPARTURE: 'DEPARTURE', MAIL_CUTSCENE: 'MAIL_CUTSCENE', REWARD_NOTICE: 'REWARD_NOTICE', BILL: 'BILL', MONOLOGUE: 'MONOLOGUE', ENDING: 'ENDING' });
+  const OPENING_STAGE = Object.freeze({ DAY_CARD: 'DAY_CARD', NEWS: 'NEWS', SHOP_REVEAL: 'SHOP_REVEAL', CUSTOMER_ENTER: 'CUSTOMER_ENTER', PLAYING: 'PLAYING', DEPARTURE: 'DEPARTURE', POST_NEWS: 'POST_NEWS', MAIL_CUTSCENE: 'MAIL_CUTSCENE', REWARD_NOTICE: 'REWARD_NOTICE', BILL: 'BILL', MONOLOGUE: 'MONOLOGUE', ENDING: 'ENDING' });
   let openingStage = OPENING_STAGE.PLAYING;
 
   const newsItems = [
     { category: '사회', title: '실종 아동 수색 계속', body: '어젯밤 9시 무렵부터 실종된 여덟 살 아동 민서에 대한 수색이 계속되고 있습니다. 경찰은 시민들의 제보를 요청했습니다.' }
   ];
+  const postCaseNews = {
+    category: '사회',
+    title: '실종 아동 수색 계속',
+    body: '경찰은 실종 아동 수색을 계속하고 있습니다. 현재까지 추가로 확인된 내용은 없으며 시민들의 제보를 기다리고 있습니다.'
+  };
 
   const openingAudio = Object.fromEntries(Object.entries({
     rain: 'assets/audio/rain.mp3',
@@ -111,20 +116,19 @@
   const intro = [
     { speaker: '여인', text: '...아직 영업하시나요?', pose: 'idle' },
     { speaker: '주인', text: '무슨 물건입니까?', pose: 'idle' },
-    { speaker: '여인', text: '이거, 맡기려고 왔어요.', pose: 'idle' },
+    { speaker: '여인', text: '금목걸이예요. 팔려고요.', pose: 'idle' },
     { speaker: '여인', text: '...얼마나 받을 수 있죠?', pose: 'idle' },
     { speaker: '여인', text: '오늘 안에 현금이 필요해요.', pose: 'idle' },
     { speaker: '여인', text: '비싼 물건은 아니라는 건 알아요.', pose: 'idle' },
-    { speaker: '여인', text: '가능하면 빨리 끝내 주세요.', pose: 'idle' },
-    { speaker: '여인', text: '파는 건 아니에요.', pose: 'idle' },
-    { speaker: '여인', text: '며칠 안에 찾으러 올게요.', pose: 'idle' }
+    { speaker: '여인', text: '가능하면 빨리 끝내 주세요.', pose: 'idle' }
   ];
 
   const askLines = [
-    { speaker: '주인', text: '왜 오늘 밤 안에 필요합니까?', pose: 'idle' },
+    { speaker: '주인', text: '어디에서 난 물건입니까?', pose: 'idle' },
     { speaker: '', text: '……', pose: 'idle', wait: 900 },
-    { speaker: '여인', text: '...가봐야 할 곳이 있어요.', pose: 'idle' },
-    { speaker: '여인', text: '그 이상은 말씀드리기 어렵네요.', pose: 'idle' }
+    { speaker: '여인', text: '공원 벤치 아래에서 주웠어요.', pose: 'idle' },
+    { speaker: '주인', text: '주인을 찾지는 않았습니까?', pose: 'idle' },
+    { speaker: '여인', text: '...그럴 여유가 없었어요.', pose: 'idle' }
   ];
 
   const hurryLines = [
@@ -134,21 +138,19 @@
   const outcomes = {
     trade: {
       dialogue: [
-        { speaker: '주인', text: '담보 평가액은 팔만 원입니다. 기한 안에 갚으면 반지는 돌려드립니다.', pose: 'idle' },
-        { speaker: '여인', text: '...알겠습니다.', pose: 'idle' },
-        { speaker: '여인', text: '며칠 안에 돌아올게요.', pose: 'idle' }
+        { speaker: '주인', text: '매입가는 칠만 원입니다. 이대로 넘기시겠습니까?', pose: 'idle' },
+        { speaker: '여인', text: '네. 현금으로 주세요.', pose: 'idle' }
       ],
-      title: '담보를 받았습니다', text: '기한 내 상환하면 반지를 돌려주는 조건으로 접수했습니다.', money: -35000, collateral: 80000, loan: 35000, trust: 0,
-      item: '접수 완료', pledgeStatus: 'active'
+      title: '목걸이를 매입했습니다', text: '칠만 원을 지급하고 목걸이를 매입 장부에 기록했습니다.', money: -70000, itemValue: 120000, purchase: 70000, trust: 0,
+      item: '매입 보관', transactionStatus: 'purchased'
     },
     refuse: {
       dialogue: [
-        { speaker: '주인', text: '이 반지는 담보로 받을 수 없습니다.', pose: 'idle' },
-        { speaker: '여인', text: '...그렇군요.', pose: 'idle' },
+        { speaker: '주인', text: '이 목걸이는 매입하지 않겠습니다.', pose: 'idle' },
         { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
-      title: '담보를 거절했습니다', text: '반지는 여성에게 돌려주었습니다.', money: 0, trust: 0,
-      collateral: 0, loan: 0, item: '거래 거절', pledgeStatus: 'none'
+      title: '거래를 거절했습니다', text: '목걸이를 여성에게 돌려주었습니다.', money: 0, trust: 0,
+      itemValue: 0, purchase: 0, item: '거래 거절', transactionStatus: 'none'
     },
     report: {
       dialogue: [
@@ -157,7 +159,7 @@
         { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
       title: '확인을 요청했습니다', text: '거래를 보류하고 경찰에 물건 확인을 요청했습니다.', money: 0, trust: 0,
-      collateral: 0, loan: 0, item: '확인 대기', pledgeStatus: 'review'
+      itemValue: 0, purchase: 0, item: '확인 대기', transactionStatus: 'review'
     }
   };
 
@@ -171,12 +173,12 @@
 
   function updateStatus() {
     $('#cashStatus').textContent = won(state.money);
-    $('#collateralStatus').textContent = won(state.collateral);
+    $('#inventoryValueStatus').textContent = won(state.itemValue);
     const trustStatus = $('#trustStatus');
     if (trustStatus) trustStatus.textContent = state.trust;
-    $('#goalProgress').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
-    $('#goalBar').style.width = `${Math.min(100, state.collateral / state.collateralQuota * 100)}%`;
-    if (state.collateral >= state.collateralQuota && !goalCelebrated) {
+    $('#goalProgress').textContent = `${won(state.itemValue)} / ${won(state.valueTarget)}`;
+    $('#goalBar').style.width = `${Math.min(100, state.itemValue / state.valueTarget * 100)}%`;
+    if (state.itemValue >= state.valueTarget && !goalCelebrated) {
       goalCelebrated = true;
       $('#dailyGoal').classList.add('goal-complete');
       playOpeningSfx('bell');
@@ -253,7 +255,7 @@
   }
 
   function setPose(pose) {
-    character.src = `assets/characters/mother/${pose}.png`;
+    character.src = `assets/characters/customer01/${pose}.png`;
     character.alt = `${pose} 표정의 손님`;
   }
 
@@ -324,8 +326,8 @@
   function openChoices() {
     activateWorkbenchDecision();
     $('#choiceHint').textContent = state.asked
-      ? '여성은 꼭 가봐야 할 곳이 있다고만 답했습니다. 확인된 사실만으로 판단하세요.'
-      : '기한 안에 돈을 갚으면 돌려주는 담보 거래입니다. 확인된 사실만으로 판단하세요.';
+      ? '여성은 공원 벤치 아래에서 주웠다고 말했습니다. 진술의 사실 여부는 확인되지 않았습니다.'
+      : '확인된 사실과 손님의 진술만으로 판단하세요.';
   }
 
   function showItemBriefing() {
@@ -360,16 +362,16 @@
     if (sheet.classList.contains('unified-appraisal-sheet')) return;
     sheet.className = 'inspection-finding exterior-record-sheet unified-appraisal-sheet';
     sheet.removeAttribute('tabindex');
-    sheet.setAttribute('aria-label', '반지를 한 번 클릭하면 감정 기록이 순서대로 작성됩니다.');
+    sheet.setAttribute('aria-label', '목걸이를 한 번 클릭하면 감정 기록이 순서대로 작성됩니다.');
     sheet.innerHTML = `<header><small>PAWN SHOP · APPRAISAL</small><b>감정 기록</b><span>ITEM 01</span></header>
       <p class="pencil-note">확인된 사실만 기재할 것.</p>
-      <dl class="appraisal-lines">${inspectionEntries.map((entry) => `<div class="appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}"><dt>${entry.label}</dt><dd></dd></div>`).join('')}<div class="appraisal-line appraisal-value-line"><dt>담보 평가액</dt><dd></dd></div></dl>
-      <footer>반지를 한 번 눌러 관찰을 시작한다</footer>`;
-    const inspectionRing = $('.big-ring');
-    inspectionRing.id = 'inspectionRing';
-    inspectionRing.tabIndex = 0;
-    inspectionRing.setAttribute('role', 'button');
-    inspectionRing.setAttribute('aria-label', '반지를 자세히 관찰한다');
+      <dl class="appraisal-lines">${inspectionEntries.map((entry) => `<div class="appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}"><dt>${entry.label}</dt><dd></dd></div>`).join('')}<div class="appraisal-line appraisal-value-line"><dt>감정 평가액</dt><dd></dd></div></dl>
+      <footer>목걸이를 한 번 눌러 관찰을 시작한다</footer>`;
+    const inspectionItem = $('.big-item');
+    inspectionItem.id = 'inspectionItem';
+    inspectionItem.tabIndex = 0;
+    inspectionItem.setAttribute('role', 'button');
+    inspectionItem.setAttribute('aria-label', '목걸이를 자세히 관찰한다');
   }
 
   /* Reusable graphite-style writer used independently from the dialogue typewriter. */
@@ -420,8 +422,8 @@
     prepareExteriorRecord();
     const sheet = $('#exteriorFinding');
     inspectionInputLocked = true;
-    const inspectionRing = $('#inspectionRing');
-    inspectionRing.classList.add('is-inspecting');
+    const inspectionItem = $('#inspectionItem');
+    inspectionItem.classList.add('is-inspecting');
 
     const writeNextEntry = () => {
       const entry = inspectionEntries[exteriorRecordIndex];
@@ -433,10 +435,10 @@
           valueLine.classList.replace('is-writing', 'is-written');
           setInspectionStage(3);
           inspectionInputLocked = false;
-          inspectionRing.classList.remove('is-inspecting');
+          inspectionItem.classList.remove('is-inspecting');
           sheet.classList.add('is-complete');
           sheet.querySelector('footer').textContent = '감정 완료 · 기록 보존';
-          inspectionRing.classList.add('inspection-complete');
+          inspectionItem.classList.add('inspection-complete');
           $('#close').classList.add('inspection-close-ready');
           $('#close').textContent = '× 닫기';
           $('#close').setAttribute('aria-label', '감정 기록을 닫는다');
@@ -484,8 +486,8 @@
       line.className = entry ? `appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}` : 'appraisal-line appraisal-value-line';
       line.querySelector('dd').replaceChildren();
     });
-    sheet.querySelector('footer').textContent = '반지를 한 번 눌러 관찰을 시작한다';
-    $('#inspectionRing').classList.remove('inspection-complete', 'is-inspecting');
+    sheet.querySelector('footer').textContent = '목걸이를 한 번 눌러 관찰을 시작한다';
+    $('#inspectionItem').classList.remove('inspection-complete', 'is-inspecting');
     $('#close').classList.remove('inspection-close-ready');
     $('#close').textContent = '×';
     $('#close').setAttribute('aria-label', '조사 화면 닫기');
@@ -498,20 +500,20 @@
     document.body.classList.toggle('inspection-value', inspectionStage >= 3);
 
     if (inspectionStage >= 1) {
-      $('#inspectionTitle').textContent = '소형 금반지';
+      $('#inspectionTitle').textContent = '소형 18K 금목걸이';
       $('#exteriorFinding').classList.remove('hidden');
-      $('#recordName').textContent = '소형 금반지';
-      $('#recordCondition').textContent = '사용감 있음';
+      $('#recordName').textContent = '소형 18K 금목걸이';
+      $('#recordCondition').textContent = '잔기스 있음';
       $('#recordNote').textContent = '외형 조사를 완료했습니다.';
     }
     if (inspectionStage >= 2) {
       $('#recordInscriptionRow').classList.remove('hidden');
-      $('#recordInscription').textContent = '민서';
-      $('#recordNote').textContent = '반지 안쪽에 ‘민서’라는 이름이 새겨져 있다.';
+      $('#recordInscription').textContent = '18K';
+      $('#recordNote').textContent = '잠금장치 안쪽에서 ‘18K’ 각인을 확인했다.';
     }
     if (inspectionStage >= 3) {
-      $('#recordValue').textContent = '₩80,000';
-      $('#recordNote').textContent = '금 함량과 중량이 낮다.';
+      $('#recordValue').textContent = '₩120,000';
+      $('#recordNote').textContent = '끊어지거나 수리된 흔적은 확인되지 않는다.';
     }
   }
 
@@ -633,6 +635,68 @@
     playMailCutscene();
   }
 
+  function startPostCaseNews() {
+    if (!openingActive || openingStage !== OPENING_STAGE.REWARD_NOTICE) return;
+    clearOpeningTimers();
+    openingStage = OPENING_STAGE.POST_NEWS;
+    inputLocked = true;
+    const tv = $('#openingTv');
+    tv.className = 'opening-tv news-cutscene tv-starting';
+    $('#newsCategory').textContent = '';
+    $('#newsTitle').textContent = '';
+    $('#newsBody').replaceChildren();
+    $('#newsProgress').textContent = '속보';
+    playOpeningAudio('tvStatic', { loop: true, volume: .025, fallback: () => playOpeningSfx('static') });
+
+    addOpeningTimer(() => {
+      if (openingStage !== OPENING_STAGE.POST_NEWS) return;
+      tv.classList.remove('tv-starting');
+      tv.classList.add('anchor-hold');
+    }, 620);
+
+    addOpeningTimer(() => {
+      if (openingStage !== OPENING_STAGE.POST_NEWS) return;
+      tv.classList.remove('anchor-hold');
+      tv.classList.add('news-reading');
+      $('#newsCategory').textContent = `[${postCaseNews.category}]`;
+      $('#newsTitle').textContent = postCaseNews.title;
+      const newsBody = $('#newsBody');
+      const sentences = postCaseNews.body.split(/(?<=\.)\s+/);
+      newsBody.replaceChildren(...sentences.map(() => document.createElement('span')));
+      let sentenceIndex = 0;
+      let characterIndex = 0;
+
+      const writeNews = () => {
+        if (openingStage !== OPENING_STAGE.POST_NEWS) return;
+        const target = newsBody.children[sentenceIndex];
+        const sentence = sentences[sentenceIndex];
+        if (characterIndex < sentence.length) {
+          target.textContent += sentence[characterIndex++];
+          addOpeningTimer(writeNews, 43 + (characterIndex % 5) * 3);
+          return;
+        }
+        sentenceIndex += 1;
+        characterIndex = 0;
+        if (sentenceIndex < sentences.length) {
+          addOpeningTimer(writeNews, 420);
+          return;
+        }
+        tv.classList.remove('news-reading');
+        tv.classList.add('news-read-complete');
+        addOpeningTimer(() => {
+          tv.classList.add('tv-off');
+          stopOpeningAudio('tvStatic');
+          addOpeningTimer(() => {
+            tv.className = 'opening-tv news-cutscene hidden';
+            finishPrologue();
+          }, 1100);
+        }, 1200);
+      };
+
+      addOpeningTimer(writeNews, 360);
+    }, 2400);
+  }
+
   function playMailCutscene() {
     if (!openingActive || openingStage !== OPENING_STAGE.DEPARTURE) return;
     clearOpeningTimers();
@@ -682,7 +746,7 @@
   function confirmRewardNotice() {
     if (!openingActive || openingStage !== OPENING_STAGE.REWARD_NOTICE) return;
     $('#rewardNotice').classList.add('hidden');
-    finishPrologue();
+    startPostCaseNews();
   }
 
   function startFirstCustomer() {
@@ -765,8 +829,8 @@
     speakerEl.textContent = '';
     mark.hidden = true;
     document.body.classList.add('customer-leaving');
-    if (state.choice === 'trade') ring.classList.remove('hidden');
-    else ring.classList.add('hidden');
+    if (state.choice === 'trade') itemObject.classList.remove('hidden');
+    else itemObject.classList.add('hidden');
     addOpeningTimer(() => {
       $('#character').classList.add('has-left');
     }, 350);
@@ -783,7 +847,7 @@
     openingFinishing = false;
     openingStage = OPENING_STAGE.DAY_CARD;
     goalCelebrated = false;
-    ring.classList.add('hidden');
+    itemObject.classList.add('hidden');
     deactivateWorkbenchDecision();
     updateStatus();
     show('shop');
@@ -835,7 +899,7 @@
       element.classList.remove('tutorial-highlight');
       element.removeAttribute('aria-describedby');
     });
-    document.body.classList.remove('tutorial-source', 'tutorial-refusal', 'tutorial-collateral', 'tutorial-report', 'tutorial-practice');
+    document.body.classList.remove('tutorial-source', 'tutorial-refusal', 'tutorial-purchase', 'tutorial-report', 'tutorial-practice');
     document.body.classList.add(config.className);
     show(config.screen);
     const target = $(config.target);
@@ -856,7 +920,7 @@
     decisionTutorialActive = true;
     decisionActive = false;
     show('shop');
-    ring.classList.remove('hidden');
+    itemObject.classList.remove('hidden');
     document.body.classList.add('decision-tutorial');
     $('#decisionTutorial').classList.remove('hidden');
     $('#tutorialBlocker').classList.remove('hidden');
@@ -873,7 +937,7 @@
       element.classList.remove('tutorial-highlight');
       element.removeAttribute('aria-describedby');
     });
-    document.body.classList.remove('decision-tutorial', 'tutorial-source', 'tutorial-refusal', 'tutorial-collateral', 'tutorial-report', 'tutorial-practice');
+    document.body.classList.remove('decision-tutorial', 'tutorial-source', 'tutorial-refusal', 'tutorial-purchase', 'tutorial-report', 'tutorial-practice');
     $('#decisionTutorial').classList.add('hidden');
     $('#tutorialBlocker').classList.add('hidden');
     activateWorkbenchDecision();
@@ -887,14 +951,14 @@
     else finishDecisionTutorial();
   }
 
-  function returnRingToCustomer(commitChoice, callback) {
+  function returnItemToCustomer(commitChoice, callback) {
     if (inputLocked) return;
     inputLocked = true;
-    ring.classList.remove('is-dragging');
-    ring.classList.add('is-returning');
+    itemObject.classList.remove('is-dragging');
+    itemObject.classList.add('is-returning');
     window.setTimeout(() => {
-      ring.classList.remove('is-returning');
-      ring.style.setProperty('--ring-drag-y', '0px');
+      itemObject.classList.remove('is-returning');
+      itemObject.style.setProperty('--item-drag-y', '0px');
       inputLocked = false;
       if (commitChoice) choose('refuse');
       else callback?.();
@@ -919,8 +983,8 @@
     document.body.classList.remove('workbench-decision');
     document.body.classList.remove('post-inspection-choice');
     $('#postInspectChoices').classList.add('hidden');
-    ring.classList.remove('is-dragging');
-    ring.style.setProperty('--ring-drag-y', '0px');
+    itemObject.classList.remove('is-dragging');
+    itemObject.style.setProperty('--item-drag-y', '0px');
   }
 
   function revealItem(callback) {
@@ -930,7 +994,7 @@
     document.body.classList.add('item-cinematic-lock');
     revealTimers.forEach(clearTimeout);
     revealTimers = [];
-    ring.classList.add('hidden');
+    itemObject.classList.add('hidden');
     itemReveal.className = 'item-reveal is-active';
 
     const npcBox = $('#character').getBoundingClientRect();
@@ -943,17 +1007,17 @@
     const deskY = counterBox.top + Math.min(54, counterBox.height * .24) - viewportCenterY;
     const curveX = startX + (deskX - startX) * .56;
     const curveY = startY + (deskY - startY) * .52 - 4;
-    const revealSize = revealRing.getBoundingClientRect().width || 380;
-    const placementSize = placementRing.getBoundingClientRect().width || 145;
-    [placementRing, revealRing].forEach((element) => {
+    const revealSize = revealItemObject.getBoundingClientRect().width || 380;
+    const placementSize = placementItem.getBoundingClientRect().width || 180;
+    [placementItem, revealItemObject].forEach((element) => {
       element.style.setProperty('--desk-x', `${deskX}px`);
       element.style.setProperty('--desk-y', `${deskY}px`);
     });
-    placementRing.style.setProperty('--start-x', `${startX}px`);
-    placementRing.style.setProperty('--start-y', `${startY}px`);
-    placementRing.style.setProperty('--curve-x', `${curveX}px`);
-    placementRing.style.setProperty('--curve-y', `${curveY}px`);
-    revealRing.style.setProperty('--desk-scale', Math.min(placementSize / revealSize, .45).toFixed(3));
+    placementItem.style.setProperty('--start-x', `${startX}px`);
+    placementItem.style.setProperty('--start-y', `${startY}px`);
+    placementItem.style.setProperty('--curve-x', `${curveX}px`);
+    placementItem.style.setProperty('--curve-y', `${curveY}px`);
+    revealItemObject.style.setProperty('--desk-scale', Math.min(placementSize / revealSize, .48).toFixed(3));
 
     revealTimers.push(setTimeout(() => {
       $('#character').classList.add('is-presenting');
@@ -981,19 +1045,19 @@
 
     revealTimers.push(setTimeout(() => {
       itemReveal.classList.remove('is-focusing');
-      const source = revealRing.getBoundingClientRect();
-      const target = ring.getBoundingClientRect();
+      const source = revealItemObject.getBoundingClientRect();
+      const target = itemObject.getBoundingClientRect();
       const moveX = target.left + target.width / 2 - (source.left + source.width / 2);
       const moveY = target.top + target.height / 2 - (source.top + source.height / 2);
       const slotScale = Math.min(target.width / source.width, target.height / source.height);
-      revealRing.style.setProperty('--move-x', `${moveX}px`);
-      revealRing.style.setProperty('--move-y', `${moveY}px`);
-      revealRing.style.setProperty('--slot-scale', slotScale.toFixed(3));
+      revealItemObject.style.setProperty('--move-x', `${moveX}px`);
+      revealItemObject.style.setProperty('--move-y', `${moveY}px`);
+      revealItemObject.style.setProperty('--slot-scale', slotScale.toFixed(3));
       itemReveal.classList.add('is-moving');
     }, 4000));
 
     revealTimers.push(setTimeout(() => {
-      ring.classList.remove('hidden');
+      itemObject.classList.remove('hidden');
       itemReveal.className = 'item-reveal';
       document.body.classList.remove('item-cinematic-lock');
       inputLocked = false;
@@ -1008,11 +1072,11 @@
     const outcome = outcomes[key];
     state.choice = key;
     state.money += outcome.money;
-    state.collateral += outcome.collateral;
-    state.loanPaid += outcome.loan;
+    state.itemValue += outcome.itemValue;
+    state.purchasePaid += outcome.purchase;
     state.trust += outcome.trust + (state.asked ? 2 : 0);
     state.item = outcome.item;
-    state.pledgeStatus = outcome.pledgeStatus;
+    state.transactionStatus = outcome.transactionStatus;
     updateStatus();
     show('shop');
     beginDialogue(outcome.dialogue, () => showResult(outcome));
@@ -1022,7 +1086,7 @@
     $('#resultTitle').textContent = outcome.title;
     $('#resultText').textContent = outcome.text;
     $('#moneyChange').textContent = outcome.money ? `− ${won(outcome.money)}` : '변화 없음';
-    $('#collateralChange').textContent = won(80000);
+    $('#itemValueChange').textContent = won(120000);
     const trustChange = $('#trustChange');
     if (trustChange) trustChange.textContent = `${outcome.trust + (state.asked ? 2 : 0) >= 0 ? '+' : ''}${outcome.trust + (state.asked ? 2 : 0)}`;
     $('#itemResult').textContent = outcome.item;
@@ -1037,10 +1101,10 @@
   }
 
   function showSettlement() {
-    $('#settleMoney').textContent = state.loanPaid ? `− ${won(state.loanPaid)}` : '₩0';
+    $('#settleMoney').textContent = state.purchasePaid ? `− ${won(state.purchasePaid)}` : '₩0';
     $('#finalMoney').textContent = won(state.money);
-    $('#settleCollateral').textContent = `${won(state.collateral)} / ${won(state.collateralQuota)}`;
-    $('#quotaResult').textContent = state.collateral >= state.collateralQuota ? '달성' : `미달성 · ${won(state.collateralQuota - state.collateral)} 부족`;
+    $('#settleItemValue').textContent = `${won(state.itemValue)} / ${won(state.valueTarget)}`;
+    $('#quotaResult').textContent = state.itemValue >= state.valueTarget ? '달성' : `미달성 · ${won(state.valueTarget - state.itemValue)} 부족`;
     const finalTrust = $('#finalTrust');
     if (finalTrust) finalTrust.textContent = `${state.trust} (${state.trust - initialState.trust >= 0 ? '+' : ''}${state.trust - initialState.trust})`;
     $('#finalItem').textContent = state.item;
@@ -1103,7 +1167,7 @@
     revealRunning = false;
     deactivateWorkbenchDecision();
     state = { ...initialState };
-    ring.classList.add('hidden');
+    itemObject.classList.add('hidden');
     $('#askItem').textContent = '더 물어보기';
     resetInspection();
     textEl.textContent = '';
@@ -1123,7 +1187,7 @@
       element.classList.remove('tutorial-highlight');
       element.removeAttribute('aria-describedby');
     });
-    document.body.classList.remove('decision-tutorial', 'tutorial-source', 'tutorial-refusal', 'tutorial-collateral', 'tutorial-report', 'tutorial-practice');
+    document.body.classList.remove('decision-tutorial', 'tutorial-source', 'tutorial-refusal', 'tutorial-purchase', 'tutorial-report', 'tutorial-practice');
     $('#postInspectChoices').classList.add('hidden');
     document.body.classList.remove('post-inspection-choice');
     updateStatus();
@@ -1143,8 +1207,8 @@
   });
   $('#closeRewardNotice').addEventListener('click', confirmRewardNotice);
   $('#dialogueBox').addEventListener('click', advanceDialogue);
-  $('.big-ring').addEventListener('click', advanceExteriorRecord);
-  $('.big-ring').addEventListener('keydown', (event) => {
+  $('.big-item').addEventListener('click', advanceExteriorRecord);
+  $('.big-item').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       advanceExteriorRecord();
@@ -1155,44 +1219,44 @@
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
-  ring.addEventListener('click', (event) => {
+  itemObject.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (suppressRingClick) {
-      suppressRingClick = false;
+    if (suppressItemClick) {
+      suppressItemClick = false;
       return;
     }
     if (decisionTutorialActive && decisionTutorialStep === 1 && tutorialAwaitingPractice) {
-      returnRingToCustomer(false, advanceTutorialObjectPractice);
+      returnItemToCustomer(false, advanceTutorialObjectPractice);
       return;
     }
     if (decisionActive) {
-      returnRingToCustomer(true);
+      returnItemToCustomer(true);
       return;
     }
     openInspection('shop');
   });
-  ring.addEventListener('pointerdown', (event) => {
+  itemObject.addEventListener('pointerdown', (event) => {
     if (!decisionActive || inputLocked) return;
-    ringDragStart = event.clientY;
-    ringDragDelta = 0;
-    ring.setPointerCapture(event.pointerId);
-    ring.classList.add('is-dragging');
+    itemDragStart = event.clientY;
+    itemDragDelta = 0;
+    itemObject.setPointerCapture(event.pointerId);
+    itemObject.classList.add('is-dragging');
   });
-  ring.addEventListener('pointermove', (event) => {
-    if (!decisionActive || !ring.classList.contains('is-dragging')) return;
-    ringDragDelta = Math.min(0, event.clientY - ringDragStart);
-    ring.style.setProperty('--ring-drag-y', `${Math.max(-170, ringDragDelta)}px`);
+  itemObject.addEventListener('pointermove', (event) => {
+    if (!decisionActive || !itemObject.classList.contains('is-dragging')) return;
+    itemDragDelta = Math.min(0, event.clientY - itemDragStart);
+    itemObject.style.setProperty('--item-drag-y', `${Math.max(-170, itemDragDelta)}px`);
   });
-  ring.addEventListener('pointerup', (event) => {
-    if (!ring.classList.contains('is-dragging')) return;
-    ring.releasePointerCapture(event.pointerId);
-    ring.classList.remove('is-dragging');
-    if (ringDragDelta <= -55) {
-      suppressRingClick = true;
-      setPose('desperate');
-      returnRingToCustomer(true);
+  itemObject.addEventListener('pointerup', (event) => {
+    if (!itemObject.classList.contains('is-dragging')) return;
+    itemObject.releasePointerCapture(event.pointerId);
+    itemObject.classList.remove('is-dragging');
+    if (itemDragDelta <= -55) {
+      suppressItemClick = true;
+      setPose('idle');
+      returnItemToCustomer(true);
     } else {
-      ring.style.setProperty('--ring-drag-y', '0px');
+      itemObject.style.setProperty('--item-drag-y', '0px');
     }
   });
   $('#actionLedger').addEventListener('click', () => {
@@ -1207,7 +1271,7 @@
       advanceTutorialObjectPractice();
       return;
     }
-    if (decisionActive && !inputLocked) { setPose('surprised'); choose('report'); }
+    if (decisionActive && !inputLocked) { setPose('idle'); choose('report'); }
   });
   $('#inspectFromChoice').addEventListener('click', () => openInspection('choice'));
   $('#close').addEventListener('click', () => { if (inspectionStage >= 3) showPostInspectionChoices(); });

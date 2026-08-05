@@ -52,7 +52,7 @@
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .55));
 }
 
-.ring {
+.necklace {
   top: 15%;
   right: 6%;
   bottom: auto;
@@ -76,6 +76,6 @@
 @media (max-width: 650px) {
   .shop > header { padding-inline: 5%; }
   .character { left: 57%; width: 105vw; height: 86%; }
-  .ring { top: 13%; right: 4%; width: 125px; height: 125px; }
+  .necklace { top: 13%; right: 4%; width: 155px; height: 125px; }
   .dialogue { left: 5%; right: 5%; bottom: 3%; }
 }

@@ -95,7 +95,7 @@
 
 @media(prefers-reduced-motion:reduce){.exterior-record-sheet.is-opening{animation:none}}
 
-/* Direct-observation mode: the ring replaces the former command buttons. */
+/* Direct-observation mode: the item replaces the former command buttons. */
 #inspect .inspection-actions,#inspect #inscriptionFinding,#inspect #valueFinding,#inspect #askItem{display:none!important}
 #inspect .inspect{grid-template-columns:minmax(250px,38%) 1fr;width:min(940px,92%);gap:28px;padding:32px 36px;background:linear-gradient(125deg,rgba(24,16,11,.97),rgba(10,7,5,.96))}
 #inspect .inspect>div:last-child>small,#inspect #inspectionTitle{display:none}
@@ -103,17 +103,17 @@
 #inspect .x.inspection-close-ready{display:block;left:50%;right:auto;top:auto;bottom:10px;width:150px;min-height:42px;padding:9px 22px;border:1px solid rgba(141,117,79,.72);color:#c7ac7e;font-size:16px;line-height:1.2;letter-spacing:.12em;background:rgba(24,17,11,.82);box-shadow:0 5px 14px rgba(0,0,0,.24);transform:translateX(-50%);z-index:8}
 #inspect .x.inspection-close-ready:hover,#inspect .x.inspection-close-ready:focus-visible{color:#f0d6a5;border-color:#c49a5c;background:rgba(48,33,19,.9);box-shadow:0 0 13px rgba(196,154,92,.16),0 6px 16px rgba(0,0,0,.28)}
 
-#inspectionRing{position:relative;align-self:center;min-height:360px;cursor:zoom-in;outline:none;isolation:isolate}
-#inspectionRing::before{content:"";position:absolute;left:50%;top:48%;z-index:-1;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(186,141,76,.09),transparent 68%);animation:inspection-pulse 2.8s ease-in-out infinite}
-#inspectionRing::after{content:"⌕";position:absolute;right:13%;top:23%;width:24px;height:24px;color:rgba(214,181,126,.68);font:19px/24px Georgia,serif;text-align:center;text-shadow:0 0 7px rgba(217,177,111,.28);animation:inspection-glint 2.6s ease-in-out infinite}
-#inspectionRing:hover img,#inspectionRing:focus-visible img{filter:contrast(1.08) brightness(1.08) drop-shadow(0 8px 16px rgba(0,0,0,.48));transform:scale(1.025)}
-#inspectionRing img{transition:filter 220ms ease,transform 220ms ease}
-#inspectionRing.is-inspecting{cursor:progress;pointer-events:none}
-#inspectionRing.is-inspecting img{animation:ring-inspect-focus 560ms cubic-bezier(.2,.72,.25,1) both}
-#inspectionRing.inspection-complete{cursor:default}#inspectionRing.inspection-complete::before,#inspectionRing.inspection-complete::after{display:none}
+#inspectionItem{position:relative;align-self:center;min-height:360px;cursor:zoom-in;outline:none;isolation:isolate}
+#inspectionItem::before{content:"";position:absolute;left:50%;top:48%;z-index:-1;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(186,141,76,.09),transparent 68%);animation:inspection-pulse 2.8s ease-in-out infinite}
+#inspectionItem::after{content:"⌕";position:absolute;right:13%;top:23%;width:24px;height:24px;color:rgba(214,181,126,.68);font:19px/24px Georgia,serif;text-align:center;text-shadow:0 0 7px rgba(217,177,111,.28);animation:inspection-glint 2.6s ease-in-out infinite}
+#inspectionItem:hover img,#inspectionItem:focus-visible img{filter:contrast(1.08) brightness(1.08) drop-shadow(0 8px 16px rgba(0,0,0,.48));transform:scale(1.025)}
+#inspectionItem img{transition:filter 220ms ease,transform 220ms ease}
+#inspectionItem.is-inspecting{cursor:progress;pointer-events:none}
+#inspectionItem.is-inspecting img{animation:item-inspect-focus 560ms cubic-bezier(.2,.72,.25,1) both}
+#inspectionItem.inspection-complete{cursor:default}#inspectionItem.inspection-complete::before,#inspectionItem.inspection-complete::after{display:none}
 @keyframes inspection-pulse{0%,100%{opacity:.32;transform:translate(-50%,-50%) scale(.94)}50%{opacity:.7;transform:translate(-50%,-50%) scale(1.03)}}
 @keyframes inspection-glint{0%,72%,100%{opacity:.25;transform:translateY(0)}82%{opacity:.9;transform:translateY(-2px)}}
-@keyframes ring-inspect-focus{0%{transform:scale(1)}45%{transform:scale(1.09);filter:brightness(1.13) contrast(1.08) drop-shadow(0 10px 20px rgba(0,0,0,.5))}100%{transform:scale(1.025)}}
+@keyframes item-inspect-focus{0%{transform:scale(1)}45%{transform:scale(1.09);filter:brightness(1.13) contrast(1.08) drop-shadow(0 10px 20px rgba(0,0,0,.5))}100%{transform:scale(1.025)}}
 
 .unified-appraisal-sheet{display:block!important;min-height:410px;margin:0!important;padding:25px 30px 40px!important;cursor:default}
 .unified-appraisal-sheet .pencil-note{top:66px!important}
@@ -135,5 +135,5 @@
 .post-inspection-choice .shop .dialogue{opacity:0;pointer-events:none}
 @keyframes quiet-choice-in{from{opacity:0;transform:translate(-50%,calc(-50% + 12px))}to{opacity:1;transform:translate(-50%,-50%)}}
 
-@media(max-width:650px){#inspect .inspect{grid-template-columns:1fr;gap:10px;padding:18px 20px;overflow:auto}#inspectionRing{min-height:180px;height:190px}.unified-appraisal-sheet{min-height:390px;padding:20px 20px 36px!important}.appraisal-line{grid-template-columns:76px 1fr}.post-inspect-choices{width:88%;padding:18px;gap:15px}.post-inspect-choices button{min-height:58px;padding:15px 17px}}
-@media(prefers-reduced-motion:reduce){#inspectionRing::before,#inspectionRing::after,#inspectionRing.is-inspecting img,.post-inspect-choices{animation:none}}
+@media(max-width:650px){#inspect .inspect{grid-template-columns:1fr;gap:10px;padding:18px 20px;overflow:auto}#inspectionItem{min-height:180px;height:190px}.unified-appraisal-sheet{min-height:390px;padding:20px 20px 36px!important}.appraisal-line{grid-template-columns:76px 1fr}.post-inspect-choices{width:88%;padding:18px;gap:15px}.post-inspect-choices button{min-height:58px;padding:15px 17px}}
+@media(prefers-reduced-motion:reduce){#inspectionItem::before,#inspectionItem::after,#inspectionItem.is-inspecting img,.post-inspect-choices{animation:none}}
