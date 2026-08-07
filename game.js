@@ -52,15 +52,13 @@
 
   const itemName = '아동용 추정 18K 금목걸이';
   const inspectionEntries = [
-    { label: '상태', text: '체인의 한쪽 연결 부위가 끊어져 있고, 체인과 잠금장치에 잔기스가 남아 있다.', stage: 1 },
-    { label: '외형', text: '전체 길이가 짧고 체인이 가늘다. 작은 원형 펜던트가 달려 있다.', stage: 1 },
-    { label: '크기 추정', text: '성인용보다는 아동용 목걸이에 가까워 보인다.', stage: 1, emphasis: true },
-    { label: '소유 표식', text: '이름이나 소유자를 확인할 수 있는 표식은 없다.', stage: 2 },
-    { label: '각인', text: '잠금장치 안쪽에는 ‘18K’만 각인되어 있다.', stage: 2, emphasis: true },
-    { label: '추가 메모', text: '화려한 보석이나 브랜드 표시는 없다.', stage: 2, summary: true }
+    { text: '체인의 한쪽 연결부가 끊어져 있다.', stage: 1 },
+    { text: '전체 길이가 짧고 체인이 가늘다. 작은 원형 펜던트가 달려 있다.', stage: 1 },
+    { text: '성인용보다는 아이가 착용할 법한 목걸이에 가깝다.', stage: 1, emphasis: true },
+    { text: '잠금장치 안쪽에 작은 ‘18K’ 각인이 있다.', stage: 2, emphasis: true },
+    { text: '소유자를 특정할 만한 이름이나 이니셜은 보이지 않는다.', stage: 2 }
   ];
   const appraisalValue = '120,000원';
-  const ownerReflection = '아동용으로 보이는 목걸이. 조금 전 뉴스가 떠오른다. …우연일까.';
   const decisionTutorialSteps = [
     {
       className: 'tutorial-purchase',
@@ -373,8 +371,8 @@
     sheet.setAttribute('aria-label', '목걸이를 한 번 클릭하면 감정 기록이 순서대로 작성됩니다.');
     sheet.innerHTML = `<header><small>PAWN SHOP · APPRAISAL</small><b>감정 기록</b><span>ITEM 01</span></header>
       <p class="pencil-note">확인된 사실만 기재할 것.</p>
-      <dl class="appraisal-lines">${inspectionEntries.map((entry) => `<div class="appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}"><dt>${entry.label}</dt><dd></dd></div>`).join('')}<div class="appraisal-line appraisal-value-line"><dt>감정 평가액</dt><dd></dd></div></dl>
-      <aside class="appraisal-reflection"><b>주인 메모</b><p></p></aside>
+      <div class="observation-log">${inspectionEntries.map((entry) => `<p class="observation-entry${entry.emphasis ? ' is-emphasis' : ''}"><span></span></p>`).join('')}</div>
+      <div class="appraisal-value"><small>감정 평가액</small><strong></strong></div>
       <footer>목걸이를 한 번 눌러 관찰을 시작한다</footer>`;
     const inspectionItem = $('.big-item');
     inspectionItem.id = 'inspectionItem';
@@ -437,16 +435,12 @@
     const writeNextEntry = () => {
       const entry = inspectionEntries[exteriorRecordIndex];
       if (!entry) {
-        const valueLine = sheet.querySelector('.appraisal-value-line');
+        const valueLine = sheet.querySelector('.appraisal-value');
         valueLine.classList.add('is-writing');
         playPencilScratch();
-        pencilWrite(valueLine.querySelector('dd'), appraisalValue, () => {
+        pencilWrite(valueLine.querySelector('strong'), appraisalValue, () => {
           valueLine.classList.replace('is-writing', 'is-written');
-          const reflection = sheet.querySelector('.appraisal-reflection');
-          reflection.classList.add('is-writing');
-          playPencilScratch();
-          pencilWrite(reflection.querySelector('p'), ownerReflection, () => {
-            reflection.classList.replace('is-writing', 'is-written');
+          showInspectionThought(() => {
             setInspectionStage(3);
             inspectionInputLocked = false;
             inspectionItem.classList.remove('is-inspecting');
@@ -461,12 +455,12 @@
         return;
       }
 
-      const line = sheet.querySelectorAll('.appraisal-line')[exteriorRecordIndex];
+      const line = sheet.querySelectorAll('.observation-entry')[exteriorRecordIndex];
       exteriorRecordIndex += 1;
       line.classList.add('is-writing');
       inspectionAnimationTimer = window.setTimeout(() => {
         playPencilScratch();
-        pencilWrite(line.querySelector('dd'), entry.text, () => {
+        pencilWrite(line.querySelector('span'), entry.text, () => {
           line.classList.replace('is-writing', 'is-written');
           if (entry.stage > inspectionStage) setInspectionStage(entry.stage);
           inspectionAnimationTimer = window.setTimeout(writeNextEntry, 240);
@@ -475,6 +469,20 @@
     };
 
     writeNextEntry();
+  }
+
+  function showInspectionThought(onComplete) {
+    const thought = $('#inspectionThought');
+    const thoughtLines = thought.querySelectorAll('span');
+    thought.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      thought.classList.add('is-visible');
+      thoughtLines[0].classList.add('is-shown');
+    });
+    inspectionAnimationTimer = window.setTimeout(() => {
+      thoughtLines[1].classList.add('is-shown');
+      inspectionAnimationTimer = window.setTimeout(onComplete, 950);
+    }, 1100);
   }
 
   function beginExteriorRecord() {
@@ -496,14 +504,16 @@
     prepareExteriorRecord();
     const sheet = $('#exteriorFinding');
     sheet.classList.remove('is-opening', 'is-complete');
-    sheet.querySelectorAll('.appraisal-line').forEach((line, index) => {
-      const entry = inspectionEntries[index];
-      line.className = entry ? `appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}` : 'appraisal-line appraisal-value-line';
-      line.querySelector('dd').replaceChildren();
+    sheet.querySelectorAll('.observation-entry').forEach((line, index) => {
+      line.className = `observation-entry${inspectionEntries[index].emphasis ? ' is-emphasis' : ''}`;
+      line.querySelector('span').replaceChildren();
     });
-    const reflection = sheet.querySelector('.appraisal-reflection');
-    reflection.className = 'appraisal-reflection';
-    reflection.querySelector('p').replaceChildren();
+    const valueLine = sheet.querySelector('.appraisal-value');
+    valueLine.className = 'appraisal-value';
+    valueLine.querySelector('strong').replaceChildren();
+    const thought = $('#inspectionThought');
+    thought.className = 'inspection-thought hidden';
+    thought.querySelectorAll('span').forEach((line) => line.classList.remove('is-shown'));
     sheet.querySelector('footer').textContent = '목걸이를 한 번 눌러 관찰을 시작한다';
     $('#inspectionItem').classList.remove('inspection-complete', 'is-inspecting');
     $('#close').classList.remove('inspection-close-ready');
@@ -542,8 +552,6 @@
     document.body.classList.remove('inspection-exterior', 'inspection-inscription', 'inspection-value');
     $('#inspectionTitle').textContent = '미감정 물품';
     $('#exteriorFinding').classList.add('hidden');
-    $('#inscriptionFinding').classList.add('hidden');
-    $('#valueFinding').classList.add('hidden');
     $('#recordName').textContent = '—';
     $('#recordCondition').textContent = '미감정';
     $('#recordValue').textContent = '—';
@@ -1138,8 +1146,6 @@
     if (inspectionStage < 3) return;
     if (state.asked) { show('shop'); return; }
     state.asked = true;
-    $('#askItem').textContent = '질문 완료';
-    $('#askItem').disabled = true;
     show('shop');
     beginDialogue(askLines, () => beginDialogue(hurryLines, openChoices));
   }
@@ -1190,7 +1196,6 @@
     deactivateWorkbenchDecision();
     state = { ...initialState };
     itemObject.classList.add('hidden');
-    $('#askItem').textContent = '더 물어보기';
     resetInspection();
     textEl.textContent = '';
     $('#dailyGoal').classList.add('hidden');
@@ -1297,7 +1302,6 @@
   });
   $('#inspectFromChoice').addEventListener('click', () => openInspection('choice'));
   $('#close').addEventListener('click', () => { if (inspectionStage >= 3) showPostInspectionChoices(); });
-  $('#askItem').addEventListener('click', askAboutItem);
   $('#continueSilently').addEventListener('click', () => {
     document.body.classList.remove('post-inspection-choice');
     $('#postInspectChoices').classList.add('hidden');

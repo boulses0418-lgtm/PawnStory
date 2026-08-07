@@ -25,6 +25,6 @@ npm start
 
 - `assets/backgrounds/shop.png`
 - `assets/characters/customer01/idle.png`
-- `assets/items/necklace/front.png`
+- `assets/items/necklace/broken.png`
 
 이미지가 없어도 세피아 플레이스홀더가 자동 표시됩니다. `assets/ui`와 `assets/audio`는 확장용 빈 폴더입니다.
