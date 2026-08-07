@@ -50,13 +50,17 @@
   let tutorialCharIndex = 0;
   let tutorialAwaitingPractice = false;
 
+  const itemName = '아동용 추정 18K 금목걸이';
   const inspectionEntries = [
+    { label: '상태', text: '체인의 한쪽 연결 부위가 끊어져 있고, 체인과 잠금장치에 잔기스가 남아 있다.', stage: 1 },
     { label: '외형', text: '전체 길이가 짧고 체인이 가늘다. 작은 원형 펜던트가 달려 있다.', stage: 1 },
-    { label: '각인', text: '잠금장치 안쪽에 ‘18K’ 각인이 있다.', stage: 2, emphasis: true },
-    { label: '상태', text: '체인과 잠금장치에 잔기스가 남아 있다.', stage: 2 },
-    { label: '추가 메모', text: '• 끊어지거나 수리된 흔적은 확인되지 않는다.', stage: 2, summary: true }
+    { label: '크기 추정', text: '성인용보다는 아동용 목걸이에 가까워 보인다.', stage: 1, emphasis: true },
+    { label: '소유 표식', text: '이름이나 소유자를 확인할 수 있는 표식은 없다.', stage: 2 },
+    { label: '각인', text: '잠금장치 안쪽에는 ‘18K’만 각인되어 있다.', stage: 2, emphasis: true },
+    { label: '추가 메모', text: '화려한 보석이나 브랜드 표시는 없다.', stage: 2, summary: true }
   ];
   const appraisalValue = '120,000원';
+  const ownerReflection = '아동용으로 보이는 목걸이. 조금 전 뉴스가 떠오른다. …우연일까.';
   const decisionTutorialSteps = [
     {
       className: 'tutorial-purchase',
@@ -76,8 +80,8 @@
       className: 'tutorial-report',
       target: '#actionPhone',
       screen: 'shop',
-      title: '경찰 신고',
-      text: '범죄와 관련된 물건이라고 판단되면 전화기로 신고할 수 있습니다.'
+      title: '경찰 확인',
+      text: '출처가 확인되지 않은 물건은 전화기로 경찰에 확인할 수 있습니다.'
     }
   ];
 
@@ -90,7 +94,7 @@
   const postCaseNews = {
     category: '사회',
     title: '실종 아동 수색 계속',
-    body: '경찰은 실종 아동 수색을 계속하고 있습니다. 현재까지 추가로 확인된 내용은 없으며 시민들의 제보를 기다리고 있습니다.'
+    body: '실종 아동에 대한 수색은 계속되고 있습니다.'
   };
 
   const openingAudio = Object.fromEntries(Object.entries({
@@ -116,19 +120,20 @@
   const intro = [
     { speaker: '여인', text: '...아직 영업하시나요?', pose: 'idle' },
     { speaker: '주인', text: '무슨 물건입니까?', pose: 'idle' },
-    { speaker: '여인', text: '금목걸이예요. 팔려고요.', pose: 'idle' },
-    { speaker: '여인', text: '...얼마나 받을 수 있죠?', pose: 'idle' },
-    { speaker: '여인', text: '오늘 안에 현금이 필요해요.', pose: 'idle' },
-    { speaker: '여인', text: '비싼 물건은 아니라는 건 알아요.', pose: 'idle' },
+    { speaker: '여인', text: '이거, 금 맞죠?', pose: 'idle' },
+    { speaker: '여인', text: '끊어져서요. 어차피 이제 못 쓰니까…', pose: 'idle' },
+    { speaker: '여인', text: '금값만이라도 받을 수 있을까요?', pose: 'idle' },
+    { speaker: '여인', text: '오늘 안에 돈이 좀 필요해요.', pose: 'idle' },
     { speaker: '여인', text: '가능하면 빨리 끝내 주세요.', pose: 'idle' }
   ];
 
   const askLines = [
     { speaker: '주인', text: '어디에서 난 물건입니까?', pose: 'idle' },
     { speaker: '', text: '……', pose: 'idle', wait: 900 },
-    { speaker: '여인', text: '공원 벤치 아래에서 주웠어요.', pose: 'idle' },
-    { speaker: '주인', text: '주인을 찾지는 않았습니까?', pose: 'idle' },
-    { speaker: '여인', text: '...그럴 여유가 없었어요.', pose: 'idle' }
+    { speaker: '여인', text: '…집에 있던 거예요.', pose: 'idle' },
+    { speaker: '주인', text: '오래 가지고 있던 물건입니까?', pose: 'idle' },
+    { speaker: '여인', text: '오래 가지고 있던 거예요.', pose: 'idle' },
+    { speaker: '여인', text: '끊어진 목걸이잖아요. 그냥 금값만 쳐주시면 안 돼요?', pose: 'idle' }
   ];
 
   const hurryLines = [
@@ -141,15 +146,15 @@
         { speaker: '주인', text: '매입가는 칠만 원입니다. 이대로 넘기시겠습니까?', pose: 'idle' },
         { speaker: '여인', text: '네. 현금으로 주세요.', pose: 'idle' }
       ],
-      title: '목걸이를 매입했습니다', text: '칠만 원을 지급하고 목걸이를 매입 장부에 기록했습니다.', money: -70000, itemValue: 120000, purchase: 70000, trust: 0,
-      item: '매입 보관', transactionStatus: 'purchased'
+      title: '목걸이를 매입했습니다', text: '여자는 돈을 받아 들고 서둘러 가게를 나갔습니다.\n\n끊어진 목걸이만 카운터에 남았습니다.\n\n저 목걸이는 어디서 난 걸까.', money: -70000, itemValue: 120000, purchase: 70000, trust: 0,
+      item: `${itemName} · 매입 보관`, transactionStatus: 'purchased'
     },
     refuse: {
       dialogue: [
         { speaker: '주인', text: '이 목걸이는 매입하지 않겠습니다.', pose: 'idle' },
         { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
-      title: '거래를 거절했습니다', text: '목걸이를 여성에게 돌려주었습니다.', money: 0, trust: 0,
+      title: '거래를 거절했습니다', text: '여자는 목걸이를 다시 챙겼습니다.\n\n잠시 무언가 말하려다, 그대로 가게를 나갔습니다.\n\n저 목걸이는 어디서 난 걸까.', money: 0, trust: 0,
       itemValue: 0, purchase: 0, item: '거래 거절', transactionStatus: 'none'
     },
     report: {
@@ -158,7 +163,7 @@
         { speaker: '여인', text: '...그렇군요.', pose: 'idle' },
         { speaker: '여인', text: '알겠습니다.', pose: 'idle' }
       ],
-      title: '확인을 요청했습니다', text: '거래를 보류하고 경찰에 물건 확인을 요청했습니다.', money: 0, trust: 0,
+      title: '확인을 요청했습니다', text: '여자는 굳은 표정으로 목걸이를 바라봤습니다.\n\n거래는 보류되었습니다.\n\n저 목걸이는 어디서 난 걸까.', money: 0, trust: 0,
       itemValue: 0, purchase: 0, item: '확인 대기', transactionStatus: 'review'
     }
   };
@@ -326,8 +331,11 @@
   function openChoices() {
     activateWorkbenchDecision();
     $('#choiceHint').textContent = state.asked
-      ? '여성은 공원 벤치 아래에서 주웠다고 말했습니다. 진술의 사실 여부는 확인되지 않았습니다.'
+      ? '손님은 “집에 있던 물건”이라고 답했습니다. 진술의 사실 여부는 확인되지 않았습니다.'
       : '확인된 사실과 손님의 진술만으로 판단하세요.';
+    $('#recordNote').textContent = state.asked
+      ? '손님 진술 · “집에 있던 물건. 끊어져서 판매.”'
+      : '손님 진술 · 확인하지 않음';
   }
 
   function showItemBriefing() {
@@ -366,6 +374,7 @@
     sheet.innerHTML = `<header><small>PAWN SHOP · APPRAISAL</small><b>감정 기록</b><span>ITEM 01</span></header>
       <p class="pencil-note">확인된 사실만 기재할 것.</p>
       <dl class="appraisal-lines">${inspectionEntries.map((entry) => `<div class="appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}"><dt>${entry.label}</dt><dd></dd></div>`).join('')}<div class="appraisal-line appraisal-value-line"><dt>감정 평가액</dt><dd></dd></div></dl>
+      <aside class="appraisal-reflection"><b>주인 메모</b><p></p></aside>
       <footer>목걸이를 한 번 눌러 관찰을 시작한다</footer>`;
     const inspectionItem = $('.big-item');
     inspectionItem.id = 'inspectionItem';
@@ -433,15 +442,21 @@
         playPencilScratch();
         pencilWrite(valueLine.querySelector('dd'), appraisalValue, () => {
           valueLine.classList.replace('is-writing', 'is-written');
-          setInspectionStage(3);
-          inspectionInputLocked = false;
-          inspectionItem.classList.remove('is-inspecting');
-          sheet.classList.add('is-complete');
-          sheet.querySelector('footer').textContent = '감정 완료 · 기록 보존';
-          inspectionItem.classList.add('inspection-complete');
-          $('#close').classList.add('inspection-close-ready');
-          $('#close').textContent = '× 닫기';
-          $('#close').setAttribute('aria-label', '감정 기록을 닫는다');
+          const reflection = sheet.querySelector('.appraisal-reflection');
+          reflection.classList.add('is-writing');
+          playPencilScratch();
+          pencilWrite(reflection.querySelector('p'), ownerReflection, () => {
+            reflection.classList.replace('is-writing', 'is-written');
+            setInspectionStage(3);
+            inspectionInputLocked = false;
+            inspectionItem.classList.remove('is-inspecting');
+            sheet.classList.add('is-complete');
+            sheet.querySelector('footer').textContent = '감정 완료 · 기록 보존';
+            inspectionItem.classList.add('inspection-complete');
+            $('#close').classList.add('inspection-close-ready');
+            $('#close').textContent = '× 닫기';
+            $('#close').setAttribute('aria-label', '감정 기록을 닫는다');
+          });
         });
         return;
       }
@@ -486,6 +501,9 @@
       line.className = entry ? `appraisal-line${entry.emphasis ? ' is-clue' : ''}${entry.summary ? ' is-summary' : ''}` : 'appraisal-line appraisal-value-line';
       line.querySelector('dd').replaceChildren();
     });
+    const reflection = sheet.querySelector('.appraisal-reflection');
+    reflection.className = 'appraisal-reflection';
+    reflection.querySelector('p').replaceChildren();
     sheet.querySelector('footer').textContent = '목걸이를 한 번 눌러 관찰을 시작한다';
     $('#inspectionItem').classList.remove('inspection-complete', 'is-inspecting');
     $('#close').classList.remove('inspection-close-ready');
@@ -500,20 +518,22 @@
     document.body.classList.toggle('inspection-value', inspectionStage >= 3);
 
     if (inspectionStage >= 1) {
-      $('#inspectionTitle').textContent = '소형 18K 금목걸이';
+      $('#inspectionTitle').textContent = itemName;
       $('#exteriorFinding').classList.remove('hidden');
-      $('#recordName').textContent = '소형 18K 금목걸이';
-      $('#recordCondition').textContent = '잔기스 있음';
+      $('#recordName').textContent = itemName;
+      $('#recordCondition').textContent = '체인 파손 · 아동용 추정';
       $('#recordNote').textContent = '외형 조사를 완료했습니다.';
     }
     if (inspectionStage >= 2) {
       $('#recordInscriptionRow').classList.remove('hidden');
+      $('#recordOwnerMarkRow').classList.remove('hidden');
       $('#recordInscription').textContent = '18K';
-      $('#recordNote').textContent = '잠금장치 안쪽에서 ‘18K’ 각인을 확인했다.';
+      $('#recordOwnerMark').textContent = '없음';
+      $('#recordNote').textContent = '잠금장치 안쪽에는 ‘18K’만 각인되어 있다.';
     }
     if (inspectionStage >= 3) {
       $('#recordValue').textContent = '₩120,000';
-      $('#recordNote').textContent = '끊어지거나 수리된 흔적은 확인되지 않는다.';
+      $('#recordNote').textContent = '아동용 추정 크기 · 소유자 표식 없음';
     }
   }
 
@@ -528,7 +548,9 @@
     $('#recordCondition').textContent = '미감정';
     $('#recordValue').textContent = '—';
     $('#recordInscription').textContent = '—';
+    $('#recordOwnerMark').textContent = '—';
     $('#recordInscriptionRow').classList.add('hidden');
+    $('#recordOwnerMarkRow').classList.add('hidden');
     $('#recordNote').textContent = '물건을 조사하세요.';
     resetExteriorRecord();
   }
